@@ -1,0 +1,636 @@
+Signal aclk:
+Plan 1: aclk: that when aclk is enabled by aclk_en, the signal aclk toggles state on every positive edge of the mclk signal.
+Plan 2: aclk: that when the system is not in reset (reset_n is high), aclk maintains synchronization with dco_clk when dco_enable is asserted.
+Plan 3: aclk: that the aclk signal is deactivated when aclk_en is low, even if mclk continues to toggle.
+Plan 4: aclk: that upon receiving a power-up reset (puc_rst goes high), aclk remains stable for three cycles of smclk before beginning to toggle.
+Plan 5: aclk: that if aclk is toggling and cpu_en goes low, aclk will continue to toggle for two more cycles before stopping.
+Plan 6: aclk: that when aclk is enabled by aclk_en, the clock signal is active and transitions occur on every cycle when mclk is also enabled.
+Plan 7: aclk: that aclk maintains stable frequency output when dco_enable is asserted, ensuring no frequency drift occurs within 5 consecutive cycles.
+Plan 8: aclk: that if aclk is active, transitions on aclk occur synchronized with the rising edge of smclk, given that smclk_en is also active.
+Plan 9: aclk: that aclk deasserts within 2 cycles after puc_rst is asserted, ensuring no clock activity persists when the system is reset.
+Plan 10: aclk: that when aclk_en is deasserted, aclk remains inactive and no clock cycles are generated, regardless of the state of mclk or smclk.
+
+Signal aclk_en:
+Plan 11: aclk_en: that when puc_rst is asserted, aclk_en is driven to 0 in the next clock cycle, using the signal 'aclk' as the clock edge and 'puc_rst' as the reset control.
+Plan 12: aclk_en: that when cpu_en is high and aclk_en_nxt is high, aclk_en should be high in the next cycle after the rising edge of 'aclk', using 'aclk' as the clock reference.
+Plan 13: aclk_en: that aclk_en transitions to 0 when puc_rst is asserted and remains 0 while puc_rst stays high, using 'aclk' as the clock signal.
+Plan 14: aclk_en: that after puc_rst is deasserted, if aclk_en_nxt is high and cpu_en is high, aclk_en should transition to 1 on the next rising edge of 'aclk'.
+Plan 15: aclk_en: that if aclk_en_nxt is low or cpu_en is low, aclk_en remains 0 on the next rising edge of 'aclk', using 'aclk' as the clock and 'cpu_en' as the control signal.
+Plan 16: aclk_en: that aclk_en maintains its state when puc_rst is deasserted and aclk_en_nxt is equal to its current state, using 'aclk' as the reference clock.
+Plan 17: aclk_en: that during a continuous sequence of clock cycles where 'cpu_en' is high and 'aclk_en_nxt' is high, aclk_en remains high, using 'aclk' as the clock reference.
+Plan 18: aclk_en: that when the reset signal 'puc_rst' is asserted, 'aclk_en' is immediately set to 0 on the next rising edge of 'nodiv_mclk'.
+Plan 19: aclk_en: that when 'cpu_en' is high, 'aclk_en' is updated to the value of 'aclk_en_nxt' on the rising edge of 'nodiv_mclk', provided 'puc_rst' is not asserted.
+Plan 20: aclk_en: that after 'puc_rst' is deasserted, 'aclk_en' remains at 0 until 'cpu_en' is asserted and the next rising edge of 'nodiv_mclk' occurs.
+
+Signal cpu_en:
+Plan 21: cpu_en: that when cpu_en is asserted, the signal cpu_en_s will also be asserted in the next clock cycle with the signal nodiv_mclk.
+Plan 22: cpu_en: that if cpu_en is deasserted, cpu_en_wkup will remain deasserted in the subsequent cycles, regardless of the clock domain.
+Plan 23: cpu_en: that when cpu_en is synchronized to the mclk domain, cpu_en_wkup will be asserted only if there is a transition in cpu_en_s.
+Plan 24: cpu_en: that cpu_en maintains its state across different clock domains without unexpected transitions when nodiv_mclk is active.
+Plan 25: cpu_en: that upon asserting cpu_en, the signal will propagate to cpu_en_s within two clock cycles of nodiv_mclk if SYNC_CPU_EN is defined.
+Plan 26: cpu_en: that when cpu_en is asserted, in the subsequent cycle, cpu_en_s should be synchronized with the mclk domain using nodiv_mclk and por.
+Plan 27: cpu_en: that when cpu_en is deasserted, the signal cpu_en_wkup should remain low, indicating no wakeup condition.
+Plan 28: cpu_en: that after a reset condition indicated by puc_rst, cpu_en should synchronize correctly to the mclk domain without any glitches.
+Plan 29: cpu_en: that during the assertion of aclk_en, the cpu_en signal should remain stable and not toggle unexpectedly.
+Plan 30: cpu_en: that if cpu_en is toggled, the synchronization to the mclk domain should occur within two cycles of nodiv_mclk without any delay.
+
+Signal dbg_en:
+Plan 31: dbg_en: that when dbg_en is enabled (i.e., dbg_en=1), the serial debug interface should be active and the dbg_freeze signal should not affect the CPU execution.
+Plan 32: dbg_en: that when dbg_en is disabled (i.e., dbg_en=0), the serial debug interface is inactive, ensuring no interference with CPU operations.
+Plan 33: dbg_en: that enabling dbg_en during a TAIV interrupt does not disrupt the irq signal, specifically maintaining irq[8] state.
+Plan 34: dbg_en: that any transition of dbg_en from 0 to 1 results in dbg_uart_txd becoming active, enabling data transmission for debugging.
+Plan 35: dbg_en: that when dbg_en is toggled from 1 to 0, dbg_i2c_scl and dbg_i2c_sda_out should remain unchanged to ensure no unintended debug data transmission occurs.
+Plan 36: dbg_en: that when dbg_en is set to 1, consecutive clock cycles driven by aclk should maintain stable dbg_i2c_addr to prevent miscommunication in the debug interface.
+Plan 37: dbg_en: that if dbg_en is kept at 0, the signals dbg_uart_rxd and dbg_uart_txd must remain in their default state to prevent unintended data exchange.
+Plan 38: dbg_en: that when dbg_en is asserted (i.e., dbg_en=1), the serial debug interface is enabled without affecting the CPU execution.
+Plan 39: dbg_en: that when dbg_en is deasserted (i.e., dbg_en=0), the serial debug interface is held inactive, ensuring no interference with the CPU execution.
+Plan 40: dbg_en: that toggling dbg_en from 0 to 1 enables the serial debug interface in the subsequent clock cycle, using 'aclk' for the clock edge.
+
+Signal dbg_freeze:
+Plan 41: dbg_freeze: that the signal dbg_freeze is asserted when the dbg_en signal is high, and the FRZ_BRK_EN field of the CPU_CTL debug register is set, indicating that the CPU is stopped by the software debugger.
+Plan 42: dbg_freeze: that when dbg_freeze is asserted, the peripheral's free-running counter, such as the Watchdog timer, stops incrementing to prevent the CPU from being reset by the watchdog.
+Plan 43: dbg_freeze: that dbg_freeze remains deasserted when the dbg_en signal is low, ensuring that the debug interface is held in reset.
+Plan 44: dbg_freeze: that dbg_freeze is deasserted when the CPU resumes execution after being stopped by the software debugger, ensuring the peripheral can continue its operation.
+Plan 45: dbg_freeze: that the assertion of dbg_freeze leads to the correct stopping of the omsp_and_gate and omsp_multiplier modules, verifying cross-module path functionality.
+Plan 46: dbg_freeze: that when dbg_en is set to 1 and the FRZ_BRK_EN field of the CPU_CTL debug register is set, dbg_freeze will be asserted when the CPU is stopped by the debug interface.
+Plan 47: dbg_freeze: that dbg_freeze remains asserted as long as the CPU is halted by the software debugger and the FRZ_BRK_EN field remains enabled.
+Plan 48: dbg_freeze: that if dbg_en is set to 0, dbg_freeze will remain deasserted, indicating that the debug interface is held into reset.
+Plan 49: dbg_freeze: that in the event of a system reset (puc_rst asserted), dbg_freeze will be deasserted, regardless of the state of dbg_en or FRZ_BRK_EN.
+Plan 50: dbg_freeze: that if dbg_freeze is asserted to freeze peripherals, it will not cause spurious resets by the watchdog timer, ensuring stable operation during debug halts.
+
+Signal dbg_i2c_addr:
+Plan 51: dbg_i2c_addr: that when dbg_i2c_addr is within the range of 8 to 119, it must remain within this range for the entire operation cycle. Use the signals 'aclk' for the clock edge and 'dbg_i2c_addr'.
+Plan 52: dbg_i2c_addr: that the dbg_i2c_addr signal holds a value between 10 and 100 inclusive, 2 clock cycles after the reset signal 'puc_rst' becomes deasserted. Use the signals 'puc_rst', 'aclk', and 'dbg_i2c_addr'.
+Plan 53: dbg_i2c_addr: that if dbg_i2c_addr is initially set to any value between 15 and 50, then in subsequent cycles, it remains stable and within the range of 15 to 50 inclusive. Use signals 'dbg_i2c_addr' and 'aclk'.
+Plan 54: dbg_i2c_addr: that the dbg_i2c_addr value of the I2C device is reconfigured to any address between 8 and 119, inclusive, within 3 clock cycles after the signal 'dbg_en' is asserted. Use the signals 'dbg_en', 'aclk', and 'dbg_i2c_addr'.
+Plan 55: dbg_i2c_addr: that when the debug mode is enabled by setting 'dbg_en', the dbg_i2c_addr value should remain unchanged if already between 8 and 119. Use signals 'dbg_en', 'aclk', and 'dbg_i2c_addr'.
+Plan 56: dbg_i2c_addr: that when dbg_i2c_addr is set to a value between 8 and 119, it remains within this range for the next five clock cycles while aclk_en is asserted.
+Plan 57: dbg_i2c_addr: that if dbg_i2c_addr is initially set to a valid address between 8 and 119, changing the value outside this range will not be accepted unless dbg_en is deasserted.
+Plan 58: dbg_i2c_addr: that upon reset_n being deasserted, dbg_i2c_addr is re-initialized to a default value within the valid range of 8 to 119 on the first rising edge of aclk.
+Plan 59: dbg_i2c_addr: that during normal operation, if dbg_i2c_addr is set to a reserved address (e.g., 0), the system asserts an error signal, ensuring no communication occurs on the I2C bus.
+Plan 60: dbg_i2c_addr: that when dbg_freeze is asserted, any changes to dbg_i2c_addr are ignored until dbg_freeze is deasserted, ensuring stable I2C communication.
+
+Signal dbg_i2c_broadcast:
+Plan 61: dbg_i2c_broadcast: that when 'dbg_i2c_broadcast' is set to a valid I2C broadcast address between 8 and 119, it consistently remains within this range during subsequent cycles, using 'aclk' for clock synchronization.
+Plan 62: dbg_i2c_broadcast: that if 'dbg_i2c_broadcast' is assigned a value of 50, it should propagate correctly to the 'dbg_i2c_sda_out' signal in the next cycle, using 'aclk' for timing reference.
+Plan 63: dbg_i2c_broadcast: that when 'dbg_i2c_broadcast' changes from one valid address to another, the transition is correctly captured on the rising edge of 'aclk'.
+Plan 64: dbg_i2c_broadcast: that 'dbg_i2c_broadcast' maintains its assigned value for at least three consecutive clock cycles after being set, using 'aclk' as the clock signal.
+Plan 65: dbg_i2c_broadcast: that during a system reset when 'reset_n' is asserted, 'dbg_i2c_broadcast' is reset to a default valid address within the range of 8 to 119.
+Plan 66: dbg_i2c_broadcast: that when dbg_i2c_broadcast is set to a value between 8 and 119 inclusive, it remains within this range across all cores in a multi-core configuration.
+Plan 67: dbg_i2c_broadcast: that when dbg_en is enabled and dbg_i2c_broadcast is set, the dbg_i2c_broadcast value should not change until dbg_en is disabled.
+Plan 68: dbg_i2c_broadcast: that when aclk is high, and dbg_i2c_broadcast is within the range of 8 to 119, the signal remains stable and does not change unexpectedly.
+Plan 69: dbg_i2c_broadcast: that after reset_n is deasserted, the dbg_i2c_broadcast signal initializes to a value within the range of 8 to 119 inclusive within three clock cycles.
+Plan 70: dbg_i2c_broadcast: that when cpu_en is activated, the dbg_i2c_broadcast maintains a consistent value across all cores, indicating synchronized core communication.
+
+Signal dbg_i2c_scl:
+Plan 71: dbg_i2c_scl: that when dbg_i2c_scl is high, the dbg_i2c_sda_in must be sampled on the rising edge of dbg_i2c_scl.
+Plan 72: dbg_i2c_scl: that dbg_i2c_scl maintains a low state for at least two clock cycles of aclk when transitioning from a high to a low state.
+Plan 73: dbg_i2c_scl: that during a data transfer, dbg_i2c_scl toggles at a frequency that matches the configured I2C clock rate derived from the dco_clk.
+Plan 74: dbg_i2c_scl: that when dbg_i2c_broadcast is active, dbg_i2c_scl continues clocking without interruption, ensuring no glitch is observed on the dbg_i2c_sda_out line.
+Plan 75: dbg_i2c_scl: that dbg_i2c_scl correctly synchronizes with the mclk, ensuring a consistent clock-to-data phase relationship with dbg_i2c_sda_in.
+Plan 76: dbg_i2c_scl: that in the presence of a reset_n assertion, dbg_i2c_scl transitions to a known low state within three clock cycles.
+Plan 77: dbg_i2c_scl: that dbg_i2c_scl, when driven by the omsp_sync_cell, maintains a consistent clock pulse width, matching the expected timing specifications derived from dco_clk.
+Plan 78: dbg_i2c_scl: that during low-power modes, as indicated by the dco_enable being low, dbg_i2c_scl disables clocking to conserve power and resumes immediately when dco_enable is reasserted.
+Plan 79: dbg_i2c_scl: that when dbg_i2c_scl is active, the signal dbg_i2c_sda_in should reflect valid data during the same clock cycle, indicating successful data reception.
+Plan 80: dbg_i2c_scl: that if dbg_i2c_scl transitions from low to high, the signal dbg_i2c_sda_out should hold its state during this transition to ensure data stability.
+
+Signal dbg_i2c_sda_in:
+Plan 81: dbg_i2c_sda_in: that when dbg_i2c_sda_in is asserted high, the signal dbg_i2c_sda_out should be driven to a high state in the next clock cycle using the clock signal aclk.
+Plan 82: dbg_i2c_sda_in: that if dbg_i2c_sda_in is low during the start of a memory burst (indicated by mem_burst being high), it should remain low until the end of the burst cycle, as indicated by mem_burst_end.
+Plan 83: dbg_i2c_sda_in: that when dbg_rst is deasserted, dbg_i2c_sda_in should transition from low to high within two clock cycles, using the clock signal aclk for synchronization.
+Plan 84: dbg_i2c_sda_in: that if dbg_i2c_sda_in is high when the signal dbg_freeze is active, the signal should remain high until dbg_freeze is deactivated, using aclk as the reference clock.
+Plan 85: dbg_i2c_sda_in: that the signal dbg_i2c_sda_in must be within a valid state (either high or low) after the reset signal puc_rst is deasserted, within three cycles of the clock signal aclk.
+Plan 86: dbg_i2c_sda_in: that when dbg_i2c_sda_in is asserted high, the signal dbg_i2c_sda_out will be deasserted low in the next clock cycle, using the signal 'aclk' for the clock edge.
+Plan 87: dbg_i2c_sda_in: that if dbg_i2c_sda_in is deasserted low when dbg_rst is high, dbg_i2c_sda_in will remain low in the subsequent clock cycles, using the signal 'aclk' for the clock edge.
+Plan 88: dbg_i2c_sda_in: that when dbg_i2c_sda_in is toggled from low to high, dbg_i2c_scl will toggle high in the next cycle to acknowledge the change, using 'aclk' for clock synchronization.
+Plan 89: dbg_i2c_sda_in: that dbg_i2c_sda_in maintains its state for at least two 'aclk' cycles when there is an active memory burst indicated by 'mem_burst' being high.
+Plan 90: dbg_i2c_sda_in: that if dbg_i2c_sda_in is within the range of 1 to 1 (high), then in the subsequent cycles, dbg_i2c_sda_out will remain within the range of 0 to 0 (low), using 'aclk' to observe the changes.
+
+Signal dbg_i2c_sda_out:
+Plan 91: dbg_i2c_sda_out: that when dbg_i2c_sda_out is set to a high logic level, it remains high for at least three consecutive cycles of dbg_i2c_scl.
+Plan 92: dbg_i2c_sda_out: that if dbg_i2c_broadcast is active, dbg_i2c_sda_out will transmit the broadcast address in the next cycle.
+Plan 93: dbg_i2c_sda_out: that upon deassertion of reset_n, dbg_i2c_sda_out will maintain a low logic level for at least two cycles of mclk before transitioning to a high logic level.
+Plan 94: dbg_i2c_sda_out: that when dbg_en is asserted, dbg_i2c_sda_out will mirror the logic level of dbg_i2c_sda_in within the same cycle.
+Plan 95: dbg_i2c_sda_out: that during the assertion of cpu_en, dbg_i2c_sda_out will respond by toggling its state on every rising edge of aclk for a duration of five cycles.
+Plan 96: dbg_i2c_sda_out: that when dbg_i2c_addr matches the address stored in the register, dbg_i2c_sda_out will acknowledge by setting to a low logic level during the next active cycle of dbg_i2c_scl.
+Plan 97: dbg_i2c_sda_out: that if dbg_i2c_sda_in is held high for more than three cycles of smclk, dbg_i2c_sda_out will transition to a low logic level in the subsequent cycle.
+Plan 98: dbg_i2c_sda_out: that after a transition of dbg_i2c_sda_in from high to low, dbg_i2c_sda_out will follow the transition within two cycles of lfxt_clk.
+Plan 99: dbg_i2c_sda_out: that when nmi is asserted, dbg_i2c_sda_out will immediately set to a high logic level and maintain this state until nmi is deasserted.
+Plan 100: dbg_i2c_sda_out: that dbg_i2c_sda_out will toggle its state on every positive edge of aclk_en when dma_priority is high for a sequence of ten cycles.
+
+Signal dbg_uart_rxd:
+Plan 101: dbg_uart_rxd: that when dbg_uart_rxd receives a signal indicating the start of a data packet, the packet must be fully received within the next 10 cycles of aclk.
+Plan 102: dbg_uart_rxd: that if during a debugging session, dbg_uart_rxd receives a byte of data, dbg_freeze must be active to ensure the CPU does not reset.
+Plan 103: dbg_uart_rxd: that when dbg_uart_rxd transitions from idle to active state, dbg_en must be enabled within 2 cycles to ensure proper communication.
+Plan 104: dbg_uart_rxd: that the data received by dbg_uart_rxd is not corrupted and matches the expected sequence when dbg_en is high.
+Plan 105: dbg_uart_rxd: that after a complete data packet is received by dbg_uart_rxd, dbg_uart_txd should transmit an acknowledgment signal within 5 cycles if cpu_en is active.
+Plan 106: dbg_uart_rxd: that during continuous data reception, dbg_uart_rxd maintains synchronization with aclk, ensuring no data is lost or misinterpreted.
+Plan 107: dbg_uart_rxd: that upon reception of a specific command byte by dbg_uart_rxd, the dbg_i2c_addr must update accordingly within 3 cycles if dbg_i2c_broadcast is active.
+Plan 108: dbg_uart_rxd: that during a reset event indicated by puc_rst, dbg_uart_rxd must ignore incoming data until reset_n is reasserted.
+Plan 109: dbg_uart_rxd: that when dbg_uart_rxd receives data, the data must be processed correctly within the next cycle when dbg_en is asserted.
+Plan 110: dbg_uart_rxd: that if the dbg_uart_rxd receives a byte with the highest bit set (i.e., a value of 128 or higher), dbg_uart_txd must transmit the data back in the next cycle when dbg_en is active.
+
+Signal dbg_uart_txd:
+Plan 111: dbg_uart_txd: that when dbg_uart_txd is set to 1'b1 due to the dbg_rst signal being high, it remains 1'b1 in the next cycle when dbg_rst is still high.
+Plan 112: dbg_uart_txd: that if xfer_bit_inc and tx_active are both true on a rising edge of dbg_clk, dbg_uart_txd will be updated to xfer_buf[0] in the subsequent cycle.
+Plan 113: dbg_uart_txd: that dbg_uart_txd will return to the value 1'b1 immediately on the next rising edge of dbg_clk when dbg_rst is asserted.
+Plan 114: dbg_uart_txd: that when dbg_rst is deasserted and xfer_bit_inc & tx_active are true, dbg_uart_txd will reflect the value of xfer_buf[0] on the next rising edge of dbg_clk.
+Plan 115: dbg_uart_txd: that while in normal operation (dbg_rst deasserted), dbg_uart_txd will change only if xfer_bit_inc & tx_active are true; otherwise, it maintains its previous state.
+Plan 116: dbg_uart_txd: that when dbg_rst is asserted, dbg_uart_txd will be set to 1'b1 immediately.
+Plan 117: dbg_uart_txd: that when xfer_bit_inc and tx_active are both high, dbg_uart_txd will update to the value of xfer_buf[0] in the next cycle.
+Plan 118: dbg_uart_txd: that dbg_uart_txd remains stable and does not toggle when both xfer_bit_inc and tx_active are low.
+Plan 119: dbg_uart_txd: that after the dbg_rst signal is deasserted, dbg_uart_txd will correctly reflect the value of xfer_buf[0] as long as xfer_bit_inc and tx_active remain asserted.
+Plan 120: dbg_uart_txd: that when dbg_rst is deasserted and xfer_bit_inc is asserted while tx_active is low, dbg_uart_txd retains its previous value without change.
+
+Signal dco_clk:
+Plan 121: dco_clk: that when dco_enable is asserted, dco_clk should be active in the subsequent clock cycles, provided mclk is not selected through the MCLK_MUX for external clock selection.
+Plan 122: dco_clk: that when mclk is selected via the MCLK_MUX, dco_clk is not used as the clock source, and the system should switch to aclk or smclk based on the BCSCTL2 register settings.
+Plan 123: dco_clk: that dco_clk remains stable and within expected frequency limits during continuous operation when the SMCLK_MUX is not enabled, ensuring no external smclk source is selected.
+Plan 124: dco_clk: that if dco_wkup is asserted, dco_clk should become active within the next clock cycle, provided dco_enable is also asserted, ensuring the wake-up process is completed.
+Plan 125: dco_clk: that dco_clk is disabled and remains inactive when dco_enable is deasserted, regardless of the state of other clock muxes, ensuring power efficiency.
+Plan 126: dco_clk: that during system reset indicated by puc_rst, dco_clk transitions to a known safe state and resumes normal operation once reset is deasserted.
+Plan 127: dco_clk: that when lfxt_enable is asserted and lfxt_clk becomes the preferred clock source via MCLK_MUX or SMCLK_MUX, dco_clk is disabled to avoid conflicts.
+Plan 128: dco_clk: that if dco_enable is deasserted during the operation, dco_clk should immediately cease operation within the next clock cycle to ensure resource conservation.
+Plan 129: dco_clk: that when the MCLK_MUX is enabled, the dco_clk is selected only if the BCSCTL2.SELMx register is set to choose DCO_CLK. Use the signals 'mclk' and 'dco_clk'.
+Plan 130: dco_clk: that if the SMCLK_MUX is enabled, then the dco_clk is the selected clock source for smclk only when the BCSCTL2.SELS register is set to select DCO_CLK. Use the signals 'smclk' and 'dco_clk'.
+
+Signal dco_enable:
+Plan 131: dco_enable: that when the CPU exits LPM1 mode, the dco_enable signal is asserted after the dco_wkup signal is activated.
+Plan 132: dco_enable: that in the sequence of waking up the CPU from any low power mode, the dco_enable signal is asserted only after the mclk signal becomes available.
+Plan 133: dco_enable: that the dco_enable signal remains deasserted when the wkup signal is not activated.
+Plan 134: dco_enable: that after the dco_wkup signal is activated and before the mclk signal is available, dco_enable remains deasserted.
+Plan 135: dco_enable: that when the dco_clk is active, the dco_enable signal is asserted to ensure the proper wake-up sequence.
+Plan 136: dco_enable: that following a reset indicated by puc_rst being deasserted, the dco_enable signal is asserted within three clock cycles if dco_wkup is already active.
+Plan 137: dco_enable: that once the irq signal is generated synchronously, the dco_enable signal should be asserted to activate the CPU state machines.
+Plan 138: dco_enable: that when the dco_enable signal is asserted, the cpu_en and mclk signals are also asserted within the next cycle to ensure CPU activation.
+Plan 139: dco_enable: that during low power mode, the dco_enable signal remains cleared until the wkup signal is asserted, initiating the wake-up process.
+Plan 140: dco_enable: that the dco_enable signal is cleared immediately when aclk_en is deasserted during low power modes to ensure power efficiency.
+
+Signal dco_wkup:
+Plan 141: dco_wkup: that when the global interrupt enable flag (GIE) is cleared, dco_wkup is released two clock cycles later, similar to a reset synchronizer. Use the signal 'dco_wkup' to verify the release timing.
+Plan 142: dco_wkup: that the dco_wkup signal is set when the CPU state machines are activated and the signal 'dco_enable' is synchronously set. Use 'dco_enable' to confirm synchronization.
+Plan 143: dco_wkup: that the dco_wkup signal is not set again when the GIE flag is restored by the RETI instruction, provided the peripheral releases the WKUP input upon clearing its interrupt pending flag. Use 'dco_wkup' to check the signal status post-RETI instruction.
+Plan 144: dco_wkup: that the dco_wkup signal is set in response to a synchronous IRQ signal generated to reactivate CPU state machines. Use 'irq' to ensure proper signal generation and 'dco_wkup' for activation confirmation.
+Plan 145: dco_wkup: that once the SCG0 is set again, the DCO oscillator is disabled and the dco_wkup signal is no longer active. Use 'dco_wkup' and 'dco_enable' to verify oscillator status.
+Plan 146: dco_wkup: that when the global interrupt enable flag (GIE) is cleared, the signal dco_wkup is released exactly two clock cycles later, simulating the behavior of a reset synchronizer. Use the signals 'aclk' for the clock edge and 'dco_wkup' for the signal being checked.
+Plan 147: dco_wkup: that the dco_wkup signal remains asserted while the DCO oscillator is enabled and until the SCG0 flag is set again. Use the signals 'dco_enable' and 'dco_wkup' for verification.
+Plan 148: dco_wkup: that when an interrupt pending flag is cleared, the peripheral releases the WKUP input, ensuring dco_wkup does not get set again when the GIE flag is restored by the RETI instruction. Use the signals 'irq' and 'dco_wkup'.
+Plan 149: dco_wkup: that the dco_wkup signal is not set immediately when the CPU state machines are re-activated by a synchronous IRQ signal and remains synchronized with the state of the DCO_ENABLE signal. Use the signals 'irq', 'dco_enable', and 'dco_wkup'.
+Plan 150: dco_wkup: that dco_wkup transitions from low to high only when a synchronous IRQ signal is generated to re-activate the CPU state machines, and dco_enable is synchronously set. Use the signals 'irq', 'dco_enable', and 'dco_wkup'.
+
+Signal dma_addr:
+Plan 151: dma_addr: that when dma_en is asserted and dma_ready is low, the dma_addr remains constant until dma_ready becomes high, indicating the completion of the transfer.
+Plan 152: dma_addr: that during a DMA transfer enabled by dma_en, the dma_addr is valid and stable throughout the duration until dma_ready signals the end of the transfer.
+Plan 153: dma_addr: that when aclk is high and dma_ready is low, the dma_addr does not change, ensuring the logical address is stable during the transfer.
+Plan 154: dma_addr: that if dma_priority is set high and dma_ready is low, the dma_addr remains unchanged, confirming the address's consistency for high-priority transfers.
+Plan 155: dma_addr: that upon assertion of dma_en, the dma_addr is valid until the next assertion of dma_ready, ensuring that the logical address is correctly maintained for the entire DMA cycle.
+Plan 156: dma_addr: that when DMA_EN is asserted, the dma_addr remains stable and valid until the DMA_READY signal is also asserted.
+Plan 157: dma_addr: that during a DMA transfer, the dma_addr correctly maps to a physical address in Program, Data, or Peripheral memory as specified by the oMSP memory backbone module.
+Plan 158: dma_addr: that when dma_addr is set to a specific logical address, the corresponding physical address is accessed and remains consistent until DMA_READY is asserted.
+Plan 159: dma_addr: that the dma_addr remains unchanged and stable for the duration of the DMA transfer, from the assertion of DMA_EN to the assertion of DMA_READY.
+Plan 160: dma_addr: that the dma_addr is correctly decoded by the oMSP memory backbone module to ensure proper memory mapping when DMA_EN is active and remains valid until DMA_READY is signaled.
+
+Signal dma_din:
+Plan 161: dma_din: that when dma_din is valid, it must remain valid until dma_ready is asserted, indicating the transfer is complete.
+Plan 162: dma_din: that during a write access, dma_din must hold a valid value from the moment dma_en is asserted until dma_ready is asserted.
+Plan 163: dma_din: that when dma_priority is set, dma_din should remain stable and valid during the entire write operation until dma_ready signals completion.
+Plan 164: dma_din: that dma_din remains consistent during the period when dma_we is asserted and stays valid until dma_ready is asserted, signaling the completion of the transfer.
+Plan 165: dma_din: that, irrespective of the state of dma_priority, dma_din must remain valid from the assertion of dma_en until dma_ready indicates the end of the transfer.
+Plan 166: dma_din: that when dma_din is asserted during a write access, it must remain valid until dma_ready is asserted, indicating the completion of the transfer.
+Plan 167: dma_din: that if dma_din is within the range of 100 to 200 when dma_en is asserted, dma_din should remain within this range until dma_ready is signaled.
+Plan 168: dma_din: that when dma_din is asserted, it should not change its value during the active cycle of mclk until dma_ready is asserted.
+Plan 169: dma_din: that if dma_priority is set and dma_din is active, dma_din should remain valid during the entire duration of the transfer until dma_ready is signaled.
+Plan 170: dma_din: that dma_din maintains its data integrity and remains unchanged from the moment dma_en is asserted until dma_ready signals the end of the transaction.
+
+Signal dma_dout:
+Plan 171: dma_dout: that when dma_ready is asserted, dma_dout is valid during the next mclk cycle following the end of the transfer.
+Plan 172: dma_dout: that if dma_priority is set, dma_dout is given the highest priority on the oMSP memory backbone during read accesses.
+Plan 173: dma_dout: that dma_dout remains stable and valid until the next mclk cycle after dma_ready signals the end of the transfer.
+Plan 174: dma_dout: that when dma_en is asserted and dma_we is low, dma_dout outputs the correct data as expected during the mclk cycle post transfer completion.
+Plan 175: dma_dout: that when dma_we[0] is high, indicating a write to the lower byte, dma_dout does not interfere and remains unchanged during that mclk cycle.
+Plan 176: dma_dout: that when dma_ready is asserted, dma_dout will be valid during the mclk cycle immediately following the end of the transfer.
+Plan 177: dma_dout: that if dma_en is active and dma_ready is asserted, dma_dout should reflect the correct data value in the next mclk cycle.
+Plan 178: dma_dout: that during a read access, dma_dout will remain stable and valid until the mclk cycle following the assertion of dma_ready.
+Plan 179: dma_dout: that if dma_priority is set, dma_dout will be given highest priority on the oMSP memory backbone during the next mclk cycle.
+Plan 180: dma_dout: that when dma_we[0] is asserted, dma_dout will write to the lower byte and the data will be valid in the subsequent mclk cycle.
+
+Signal dma_en:
+Plan 181: dma_en: that when dma_en is asserted, the signal dma_ready will be asserted within the next two clock cycles while mclk is active.
+Plan 182: dma_en: that if dma_en is deasserted, the dma_resp signal will remain inactive for the next three cycles when aclk is enabled.
+Plan 183: dma_en: that dma_en remains asserted for at least three consecutive clock cycles of smclk during an active dma_wkup signal.
+Plan 184: dma_en: that after dma_en is asserted, the dma_dout signal must be valid and stable within five clock cycles of dco_clk being active.
+Plan 185: dma_en: that when dma_en is toggled from low to high, the dma_priority signal will be checked to ensure it is within its valid range while cpu_en is asserted.
+Plan 186: dma_en: that during the deassertion of dma_en, the dma_we signal should not be asserted and the puc_rst signal is inactive.
+Plan 187: dma_en: that if dma_en is high, the dma_addr signal must change only at the rising edge of lfxt_clk when lfxt_enable is active.
+Plan 188: dma_en: that when dma_en and reset_n are both asserted, the dma_din signal should hold its value for at least two cycles of nmi being inactive.
+Plan 189: dma_en: that dma_en, once deasserted, ensures that per_en remains inactive for the duration of two cycles with dbg_en being inactive.
+Plan 190: dma_en: that when dma_en is asserted, the dmem_cen signal should be asserted within the next clock cycle if smclk_en is high.
+
+Signal dma_priority:
+Plan 191: dma_priority: that when dma_priority is SET, the signal dma_ready will assert after the dma transfer is completed.
+Plan 192: dma_priority: that when dma_priority is CLEARED, dma transfers are completed only when the CPU is not accessing the targeted resource, as indicated by the signal cpu_en being deasserted.
+Plan 193: dma_priority: that when dma_priority is dynamically asserted between transfers, dma_ready remains low until the current DMA transfer is fully completed.
+Plan 194: dma_priority: that when dma_priority is SET, cpu execution is halted as indicated by the signal cpu_en becoming deasserted.
+Plan 195: dma_priority: that when dma_priority is CLEARED, the dma transfer completion time is variable and depends on the state of the signal cpu_en.
+Plan 196: dma_priority: that the signal dma_priority can be toggled without affecting the signal dma_ready during inactive CPU cycles, as indicated by cpu_en being deasserted.
+Plan 197: dma_priority: that when dma_priority is SET, the dma_ready signal will be asserted to indicate that the DMA transfer is complete, while cpu_en is deasserted to halt CPU execution.
+Plan 198: dma_priority: that when dma_priority is CLEARED, the dma_ready signal will only be asserted when cpu_en is deasserted, ensuring the DMA transfer completes only when the CPU is not accessing the targeted resource.
+Plan 199: dma_priority: that the dma_priority signal can dynamically toggle between SET and CLEARED between transfers without affecting the ongoing CPU execution, as indicated by the cpu_en signal remaining asserted.
+Plan 200: dma_priority: that the dma_priority signal being SET will result in the dma_resp signal indicating the highest priority is given to DMA transfers, overriding CPU access as indicated by cpu_en being deasserted.
+
+Signal dma_ready:
+Plan 201: dma_ready: that when dma_ready is asserted, dma_resp must also be checked within the same cycle to determine if the current DMA transfer was successful or if an error occurred.
+Plan 202: dma_ready: that dma_ready remains low when cpu_en is asserted, indicating that the CPU owns the interface of the target resource.
+Plan 203: dma_ready: that upon deassertion of dma_wkup, dma_ready should not be asserted until dco_wkup is also deasserted, ensuring proper clock restoration for ASIC implementations supporting Low-Power-Modes.
+Plan 204: dma_ready: that after dma_en is asserted, dma_ready should be asserted within 5 clock cycles of aclk, indicating the completion of the DMA transfer.
+Plan 205: dma_ready: that dma_ready is not asserted when aclk_en is low, ensuring that the clock enable signal is active for DMA operations to proceed.
+Plan 206: dma_ready: that when dma_ready is asserted, the signal dma_resp must indicate a successful transfer (0) in the same cycle.
+Plan 207: dma_ready: that dma_ready is asserted only when the dma_en signal is active, ensuring that the DMA is enabled for transfers.
+Plan 208: dma_ready: that when dma_ready is low, the cpu_en signal should be active, indicating the CPU owns the interface of the target resource.
+Plan 209: dma_ready: that upon asserting dma_ready, the dma_dout signal should hold stable data indicating the completion of the transfer.
+Plan 210: dma_ready: that dma_ready is only deasserted when dma_wkup is active, ensuring clocks are restored before the next DMA transfer operation.
+
+Signal dma_resp:
+Plan 211: dma_resp: that when dma_ready is high, dma_resp should be checked to ensure it indicates a successful transfer (0) or an error (1) in synchronization with dma_ready.
+Plan 212: dma_resp: that if dma_wkup is activated, dma_resp should be verified to provide a valid response immediately after dma_ready goes high.
+Plan 213: dma_resp: that during the low-power mode wakeup, dma_wkup should activate and dma_resp must correctly reflect if the dma_ready condition is met with a valid response (0 or 1).
+Plan 214: dma_resp: that when an access is performed outside of any memory-mapped area, dma_resp should signal an error (1) in conjunction with dma_ready being high.
+Plan 215: dma_resp: that dma_resp remains stable and does not change until the next dma_ready cycle after indicating a successful transfer (0).
+Plan 216: dma_resp: that if dma_en is asserted and dma_ready is high, dma_resp should provide an accurate status of the transfer success or error immediately.
+Plan 217: dma_resp: that when the dma_priority is high and dma_ready is signaled, dma_resp must correctly indicate the success or failure of the DMA transfer.
+Plan 218: dma_resp: that if dma_din is within a certain valid range, dma_resp should confirm a successful transfer (0) once dma_ready is asserted.
+Plan 219: dma_resp: that dma_resp should accurately indicate a successful transfer (0) or an error (1) for several subsequent cycles after dma_ready is first asserted.
+Plan 220: dma_resp: that dma_resp will indicate success (0) or error (1) one clock cycle after dma_wkup is activated and dma_ready is asserted.
+
+Signal dma_we:
+Plan 221: dma_we: that when dma_we is high (active), the data output signal 'dma_dout' must be valid and within the expected range in the next cycle. Use the signals 'aclk' for the clock edge and 'dma_dout' for the data being checked.
+Plan 222: dma_we: that if the system is not in reset, indicated by 'puc_rst' being deasserted, the dma_we signal should assert only when there is a valid data transfer request with 'dma_en' being high. Use the signals 'puc_rst', 'aclk', and 'dma_en'.
+Plan 223: dma_we: that when dma_we is asserted, 'dma_addr' should point to a valid memory address in subsequent cycles. Use the signals 'aclk' and 'dma_addr'.
+Plan 224: dma_we: that if dma_we is deasserted during 'aclk', the data written to memory, indicated by 'dma_dout', should not change in the subsequent cycle. Use the signals 'aclk' and 'dma_dout'.
+Plan 225: dma_we: that dma_we remains deasserted if the peripheral enable signal 'per_en' is low, regardless of the state of other signals. Use the signals 'aclk', 'dma_we', and 'per_en'.
+Plan 226: dma_we: that when dma_we is asserted high, the dma_dout signal should be active, and the dma_ready signal should also be high in the subsequent cycle.
+Plan 227: dma_we: that if dma_we is deasserted, then dma_dout should remain inactive, and dma_addr should not change its value in the following cycle.
+Plan 228: dma_we: that whenever dma_we transitions from low to high, dma_en must also be asserted high within the next two clock cycles.
+Plan 229: dma_we: that when dma_we is high and puc_rst is deasserted, dma_priority should be checked to ensure it is set to a valid priority level.
+Plan 230: dma_we: that if dma_we is high, dma_resp must indicate a successful write response in the next cycle.
+
+Signal dma_wkup:
+Plan 231: dma_wkup: that when dma_wkup is asserted, MCLK_DMA is restored in LPMx modes, allowing the DMA transfer to access the 64kB memory address range.
+Plan 232: dma_wkup: that if dma_wkup is deasserted while the CPU is in Low-Power-Mode, MCLK_DMA remains OFF, preventing any ongoing DMA transfers.
+Plan 233: dma_wkup: that when dma_wkup is asserted, dma_ready is high, indicating that the DMA transfer can proceed as the MCLK_DMA is active.
+Plan 234: dma_wkup: that if dma_wkup remains asserted for three consecutive clock cycles, dma_en remains high, ensuring continuous DMA operation.
+Plan 235: dma_wkup: that when dma_wkup is toggled from deasserted to asserted, dma_dout reflects the valid data from the memory address range within the next cycle.
+Plan 236: dma_wkup: that if dma_wkup is asserted while reset_n is high, dma_addr correctly points to the intended memory address for the DMA operation within two clock cycles.
+Plan 237: dma_wkup: that when dma_wkup is deasserted, dma_priority does not alter the priority of any transfers, ensuring consistency in DMA operations.
+Plan 238: dma_wkup: that if dma_wkup is asserted, dma_we allows for write operations to the memory address range within the same clock cycle.
+Plan 239: dma_wkup: that when dma_wkup is asserted, the MCLK_DMA clock is restored even when the CPU is in low-power mode.
+Plan 240: dma_wkup: that if dma_wkup is deasserted, the MCLK_CPU and MCLK_DMA clocks remain off when the CPU is in low-power mode.
+
+Signal dmem_addr:
+Plan 241: dmem_addr: that when dmem_addr is within the range of 0x0000 to 0x1FFF, the next cycle will ensure that dmem_cen is active LOW to validate the access.
+Plan 242: dmem_addr: that during a write operation (indicated by dmem_wen being active), dmem_addr should point to an even address, ensuring data alignment.
+Plan 243: dmem_addr: that if dmem_addr is at 0x0FFF, in the subsequent cycle, dmem_cen remains active LOW to confirm continuous access to the memory.
+Plan 244: dmem_addr: that upon a reset_n deassertion, dmem_addr should default to 0x0000 within three mclk cycles, ensuring proper initialization.
+Plan 245: dmem_addr: that when dmem_cen is active LOW and cpu_en is asserted, dmem_addr should point to a valid memory location within the range of 0x0000 to 0x3FFF.
+Plan 246: dmem_addr: that when dma_en is asserted, dmem_addr should not exceed 0x2FFF to prevent DMA access beyond allowed memory boundaries.
+Plan 247: dmem_addr: that when dbg_en is active and dbg_freeze is asserted, dmem_addr should maintain its current value until dbg_freeze is deasserted.
+Plan 248: dmem_addr: that if dmem_addr is within the range of 0x1000 to 0x1FFF, the next cycle should ensure that dmem_dout matches the expected data pattern for validation.
+Plan 249: dmem_addr: that when dmem_addr is within the range of 1000 to 2000, in the subsequent cycle, dmem_cen remains active, ensuring read/write operations continue. Use signals 'mclk' and 'dmem_cen'.
+Plan 250: dmem_addr: that the dmem_addr is within a valid range when the signal dmem_cen is active low. Use signals 'dmem_cen' and 'dmem_addr'.
+
+Signal dmem_cen:
+Plan 251: dmem_cen: that when dmem_cen is active (logic low), a read/write access will be executed on the next rising edge of mclk.
+Plan 252: dmem_cen: that if dmem_cen is inactive (logic high), no read/write access to the data memory occurs on the next mclk rising edge.
+Plan 253: dmem_cen: that when dmem_cen transitions from inactive to active, the data memory access occurs on the subsequent mclk rising edge.
+Plan 254: dmem_cen: that during a reset condition indicated by puc_rst being asserted, dmem_cen does not initiate any data memory access regardless of its state.
+Plan 255: dmem_cen: that if dmem_cen is active, the value of dmem_addr is used to determine the memory address for the read/write operation on the next mclk rising edge.
+Plan 256: dmem_cen: that when dmem_cen is active (low), the read/write access will be executed on the next rising edge of the mclk.
+Plan 257: dmem_cen: that when dmem_cen is inactive (high), no read/write access occurs on the next rising edge of the mclk.
+Plan 258: dmem_cen: that when dmem_cen is active (low) and dmem_wen is inactive (high), the data read from the address specified by dmem_addr is available on dmem_dout on the next rising edge of mclk.
+Plan 259: dmem_cen: that when dmem_cen is active (low) and dmem_wen is active (low), the data provided on dmem_din is written to the address specified by dmem_addr on the next rising edge of mclk.
+Plan 260: dmem_cen: that when dmem_cen transitions from inactive (high) to active (low), a memory operation is initiated on the next rising edge of mclk.
+
+Signal dmem_din:
+Plan 261: dmem_din: that when dmem_wen[0] is asserted low, indicating a write operation on the lower byte, the dmem_din should match the expected lower byte data value.
+Plan 262: dmem_din: that when dmem_wen[1] is asserted low, indicating a write operation on the upper byte, the dmem_din should match the expected upper byte data value.
+Plan 263: dmem_din: that if dmem_wen is '00', indicating no write operation, the dmem_din should not change in the subsequent cycle.
+Plan 264: dmem_din: that if dmem_cen is low, enabling the memory, and dmem_wen is '11', indicating a full-word write, the dmem_din should match the expected full-word data value.
+Plan 265: dmem_din: that when dma_en is high and dmem_wen is '00', the dmem_din should remain stable unless a write operation is initiated.
+Plan 266: dmem_din: that if irq is triggered while dmem_wen is '00', the dmem_din should not be influenced by the interrupt and remain unchanged.
+Plan 267: dmem_din: that when reset_n is asserted high and dmem_wen is '11', dmem_din should be ready to take the new input data for a complete write operation.
+Plan 268: dmem_din: that if dco_clk is active and dmem_wen is '10', indicating an upper byte write, the dmem_din must match the correct upper byte value.
+Plan 269: dmem_din: that when cpu_en is high and dmem_wen is '01', the dmem_din should correctly update with the new lower byte data value.
+Plan 270: dmem_din: that when DMEM_WEN[0] is active, indicating a write to the lower byte, the input data dmem_din will be valid and written to the lower byte of the memory in the next cycle. Use the signals 'dmem_din', 'dmem_wen', and 'aclk'.
+
+Signal dmem_dout:
+Plan 271: dmem_dout: that after a valid read access, when dmem_cen is 0 and mclk is rising, dmem_dout is updated with the correct memory output word.
+Plan 272: dmem_dout: that when dmem_cen is 1, indicating no valid access, dmem_dout maintains its previous value regardless of the mclk rising edge.
+Plan 273: dmem_dout: that during a valid write access, when dmem_wen[0] is active, the lower byte of the memory word does not affect dmem_dout until a subsequent valid read access.
+Plan 274: dmem_dout: that when dmem_wen[1] is active during a write, the upper byte of the memory word is not reflected in dmem_dout until a valid read access occurs.
+Plan 275: dmem_dout: that if dmem_addr is correctly calculated using the provided formula LOGICAL@=2*PHYSICAL@+0x200, then upon a valid read access, dmem_dout is updated with the correct memory word.
+Plan 276: dmem_dout: that during a debug session with dbg_en active, dmem_dout still updates correctly with a valid read access when mclk is rising and dmem_cen is 0.
+Plan 277: dmem_dout: that when reset_n is deasserted, dmem_dout is reset to a known default state and only updates upon the first valid read access after reset_n is asserted again.
+Plan 278: dmem_dout: that when dmem_cen is 0, dmem_dout is updated with every valid read/write access using mclk as the clock edge.
+Plan 279: dmem_dout: that if dmem_wen[0] is active during a valid access, the lower byte of dmem_dout is written, as observed on the next mclk rising edge.
+Plan 280: dmem_dout: that if dmem_wen[1] is active during a valid access, the upper byte of dmem_dout is written, as observed on the next mclk rising edge.
+
+Signal dmem_wen:
+Plan 281: dmem_wen: that when dmem_wen[0] is LOW, a write operation is activated on the lower byte of the memory, and this condition holds in the next cycle.
+Plan 282: dmem_wen: that when dmem_wen[1] is LOW, a write operation is activated on the upper byte of the memory, and this condition holds in the next cycle.
+Plan 283: dmem_wen: that during a reset condition indicated by puc_rst being active, both dmem_wen[0] and dmem_wen[1] remain HIGH, preventing write operations.
+Plan 284: dmem_wen: that when dmem_wen is active (either dmem_wen[0] or dmem_wen[1] is LOW), dmem_din contains the correct data to be written to the memory location specified by dmem_addr.
+Plan 285: dmem_wen: that after enabling the cpu_en signal, any transition of dmem_wen from HIGH to LOW is correctly aligned with the dco_clk edge for accurate write operations.
+Plan 286: dmem_wen: that when aclk_en is active, any write operation indicated by dmem_wen is synchronized with the aclk clock signal.
+Plan 287: dmem_wen: that in the presence of a high priority dma_priority signal, any write operation indicated by dmem_wen takes precedence over other peripheral operations.
+Plan 288: dmem_wen: that if dmem_wen[0] is LOW for a write operation on the lower byte, the corresponding data on dmem_din[7:0] is valid and ready for the next clock cycle.
+Plan 289: dmem_wen: that if dmem_wen[1] is LOW for a write operation on the upper byte, the corresponding data on dmem_din[15:8] is valid and ready for the next clock cycle.
+Plan 290: dmem_wen: that during the active state of smclk_en, any write operation indicated by dmem_wen is correctly synchronized with the smclk signal.
+
+Signal irq:
+Plan 291: irq: that when irq is asserted, the highest priority interrupt will be serviced first, ensuring the priority sequence from NMI to IRQ[0] is followed.
+Plan 292: irq: that if multiple interrupts are pending simultaneously, the irq signal reflects the current highest priority interrupt being serviced.
+Plan 293: irq: that when the reset_n signal is deasserted, the irq signal remains inactive regardless of other signal states.
+Plan 294: irq: that during the active clock phase when aclk_en is asserted, the irq signal properly synchronizes with the dco_clk.
+Plan 295: irq: that upon activation of nmi, the irq signal prioritizes the NMI over any other active interrupts in the system.
+Plan 296: irq: that the irq signal will not activate any interrupt below a certain priority level unless all higher priority interrupts have been serviced.
+Plan 297: irq: that the irq signal remains inactive if dbg_freeze is asserted, regardless of any pending interrupts.
+Plan 298: irq: that when dma_priority is set to its highest value, the corresponding interrupt through irq is serviced before any lower priority interrupts.
+Plan 299: irq: that when irq is asserted, the highest priority interrupt among IRQ[0] to IRQ[13] and NMI is processed first, ensuring NMI is serviced before any other IRQ if both are pending.
+Plan 300: irq: that when reset_n is deasserted, irq is not serviced, and regular processing resumes only when reset_n is asserted again.
+
+Signal irq_acc:
+Plan 301: irq_acc: that when an interrupt is serviced, the corresponding bit in the irq_acc bus will be set, and this bit should clear in the next cycle. Use the signals 'aclk' for the clock edge and 'irq_acc' for the bit being checked.
+Plan 302: irq_acc: that whenever the watchdog interrupt (IRQ[10]) is triggered, the irq_acc bus updates to reflect the pending status of the watchdog interrupt. Use the signals 'irq' and 'irq_acc'.
+Plan 303: irq_acc: that in a scenario where multiple interrupts are pending, the irq_acc bus correctly identifies and reflects the highest priority interrupt being serviced. Use the signals 'irq' and 'irq_acc'.
+Plan 304: irq_acc: that the irq_acc bus remains unchanged during cycles when no new interrupts are requested or serviced. Use the signals 'aclk' for the clock edge and 'irq_acc' for the status being checked.
+Plan 305: irq_acc: that after a reset signaled by 'puc_rst', the irq_acc bus is cleared and all bits are set to zero within the first three clock cycles. Use the signals 'puc_rst', 'aclk', and 'irq_acc'.
+Plan 306: irq_acc: that when irq_acc is asserted, the corresponding interrupt request is serviced by the next cycle, ensuring the pending flag is cleared in hardware. Use the signals 'aclk' for the clock edge and 'irq_acc' for the interrupt acknowledgment.
+Plan 307: irq_acc: that if irq_acc is active while a peripheral interrupt is being processed, the irq signal remains stable and does not change until the current service routine is completed. Use the signals 'mclk' for the clock edge and 'irq_acc' for the interrupt acknowledgment.
+Plan 308: irq_acc: that irq_acc must be deasserted within two clock cycles after the corresponding interrupt service routine begins execution. Use the signals 'aclk' for the clock edge and 'irq_acc' for the interrupt acknowledgment.
+Plan 309: irq_acc: that irq_acc is automatically cleared by hardware upon the completion of the interrupt service routine if the corresponding peripheral supports auto-clear functionality. Use the signals 'smclk' for the clock edge and 'irq_acc' for the interrupt acknowledgment.
+Plan 310: irq_acc: that irq_acc maintains its state as long as the corresponding interrupt request is pending and only changes state after the interrupt has been serviced. Use the signals 'dco_clk' for the clock edge and 'irq_acc' for the interrupt acknowledgment.
+
+Signal lfxt_clk:
+Plan 311: lfxt_clk: that when lfxt_enable is asserted, the signal lfxt_clk should toggle at a consistent frequency with no interruptions, confirming the clock is active and stable.
+Plan 312: lfxt_clk: that if the signal lfxt_wkup is asserted, lfxt_clk should become active and remain stable for at least 5 consecutive clock cycles, ensuring proper wake-up functionality.
+Plan 313: lfxt_clk: that when dco_clk is deactivated, lfxt_clk should continue to operate without any glitches or interruptions, verifying independent clock domain functionality.
+Plan 314: lfxt_clk: that if the signal aclk_en is enabled, lfxt_clk should be used to drive the aclk signal, ensuring proper clock domain routing.
+Plan 315: lfxt_clk: that in low power mode, indicated by the oscoff_en signal being asserted, lfxt_clk should stop toggling to confirm power saving functionality is enabled.
+Plan 316: lfxt_clk: that when the signal puc_rst is asserted, lfxt_clk should immediately stop toggling and remain inactive until the reset is deasserted, ensuring proper reset behavior.
+Plan 317: lfxt_clk: that when lfxt_enable is asserted, lfxt_clk will begin toggling within two clock cycles of dco_clk.
+Plan 318: lfxt_clk: that if lfxt_clk is active, then mclk and smclk should not respond to dco_enable being deasserted.
+Plan 319: lfxt_clk: that when lfxt_wkup is asserted, lfxt_clk will resume toggling within three clock cycles of aclk.
+Plan 320: lfxt_clk: that lfxt_clk remains stable and toggles at a consistent frequency when aclk_en is asserted and lfxt_enable is high.
+
+Signal lfxt_enable:
+Plan 321: lfxt_enable: that when lfxt_enable is asserted, the lfxt_clk signal becomes stable and active within three clock cycles, using mclk for synchronization.
+Plan 322: lfxt_enable: that if lfxt_enable is deasserted, then the lfxt_clk signal will enter a low-power state in the subsequent cycle, while dco_clk remains active.
+Plan 323: lfxt_enable: that in the presence of a wake-up signal from lfxt_wkup, lfxt_enable is asserted to ensure that lfxt_clk becomes active, using smclk as a reference.
+Plan 324: lfxt_enable: that when aclk_en is high, lfxt_enable will ensure that the lfxt_clk is operational, and the system remains in low power mode until wkup is asserted.
+Plan 325: lfxt_enable: that lfxt_enable is deasserted during the reset condition indicated by puc_rst, ensuring that lfxt_clk remains inactive, using mclk as the monitoring clock.
+Plan 326: lfxt_enable: that when dco_enable is low, lfxt_enable can be asserted to provide a stable lfxt_clk for operations dependent on low frequency clocks, using aclk as a reference.
+Plan 327: lfxt_enable: that lfxt_enable remains asserted for at least two clock cycles after a transition of dco_wkup from high to low, ensuring a smooth transition of clock sources, monitored using smclk.
+Plan 328: lfxt_enable: that when lfxt_enable is asserted, the signal lfxt_wkup will activate within the next two clock cycles. Use the signals 'lfxt_enable', 'lfxt_wkup', and 'lfxt_clk'.
+Plan 329: lfxt_enable: that lfxt_enable transitions from a low state to a high state only when the signal 'wkup' is active, ensuring that all CPU clocks can be restored. Use the signals 'lfxt_enable', 'wkup', and 'mclk'.
+Plan 330: lfxt_enable: that if lfxt_enable is deasserted, then the signal lfxt_clk will remain inactive in the next clock cycle, ensuring the low-frequency clock is disabled. Use the signals 'lfxt_enable' and 'lfxt_clk'.
+
+Signal lfxt_wkup:
+Plan 331: lfxt_wkup: that when lfxt_enable is asserted, lfxt_wkup becomes active within the next two cycles of lfxt_clk.
+Plan 332: lfxt_wkup: that lfxt_wkup remains deactivated when the reset signal puc_rst is asserted, regardless of the state of other signals.
+Plan 333: lfxt_wkup: that lfxt_wkup transitions to active state within three cycles after cpu_en is asserted, provided lfxt_clk is stable.
+Plan 334: lfxt_wkup: that lfxt_wkup remains inactive if cpu_en is deasserted, even when lfxt_clk is toggling.
+Plan 335: lfxt_wkup: that lfxt_wkup transitions to an inactive state within two clock cycles after lfxt_enable is deasserted, ensuring proper synchronization.
+Plan 336: lfxt_wkup: that when lfxt_wkup is asserted (logic high), the signal remains high for at least two cycles of lfxt_clk when cpu_en is also asserted.
+Plan 337: lfxt_wkup: that if lfxt_wkup is deasserted (logic low) when cpu_en is asserted, lfxt_wkup will be asserted in the next cycle of lfxt_clk.
+Plan 338: lfxt_wkup: that when reset_n is deasserted, lfxt_wkup is immediately deasserted and remains deasserted for three cycles of lfxt_clk after reset_n becomes asserted.
+Plan 339: lfxt_wkup: that lfxt_wkup is only asserted when both cpu_en is high and lfxt_clk is low, ensuring synchronous edge detection with lfxt_clk.
+Plan 340: lfxt_wkup: that after lfxt_enable is set to logic high, lfxt_wkup becomes asserted within the next two cycles of lfxt_clk, provided cpu_en remains asserted.
+
+Signal mclk:
+Plan 341: mclk: that when mclk is active, the data input to the omsp_sync_cell modules (cci0, cci1, cci2) is correctly synchronized and output as cci0_s, cci1_s, and cci2_s respectively, unless puc_rst is asserted.
+Plan 342: mclk: that during normal operation without puc_rst asserted, the signal mclk ensures that the edge detection registers (cci0_dly, cci1_dly, cci2_dly) are correctly updated on each positive edge of mclk.
+Plan 343: mclk: that upon assertion of puc_rst, any ongoing synchronization process in omsp_sync_cell modules is immediately reset, and normal synchronization resumes on the next positive edge of mclk when puc_rst is deasserted.
+Plan 344: mclk: that the omsp_sync_cell modules correctly propagate the input data to the output data on the next positive edge of mclk, ensuring data consistency and integrity.
+Plan 345: mclk: that the mclk signal facilitates the correct operation of the omsp_sync_cell modules by ensuring data is not lost or corrupted between clock cycles, provided puc_rst remains deasserted.
+Plan 346: mclk: that when 'mclk' is active and 'puc_rst' is deasserted, the signal 'mclk' will maintain its stability by ensuring the synchronization of data inputs 'cci0', 'cci1', and 'cci2' through 'omsp_sync_cell' modules.
+Plan 347: mclk: that during the positive edge of 'mclk', if 'puc_rst' is low, the outputs 'cci0_s', 'cci1_s', and 'cci2_s' should reflect the synchronized state of their respective inputs 'cci0', 'cci1', and 'cci2'.
+Plan 348: mclk: that if 'puc_rst' is asserted, all synchronization operations using 'mclk' will halt, and the registers 'cci0_dly', 'cci1_dly', and 'cci2_dly' will be reset to their initial states.
+Plan 349: mclk: that the 'mclk' signal, when toggling, ensures the correct transfer of data from the source 'mclk_mdb_in_buf_assignment' in 'omsp_clock_gate' to the 'omsp_sync_cell' module within three path nodes.
+Plan 350: mclk: that after the deassertion of 'puc_rst', the signal 'mclk' will facilitate the synchronization of data inputs 'cci0', 'cci1', and 'cci2' over the next three clock cycles without data corruption.
+
+Signal nmi:
+Plan 351: nmi: that when nmi is active high, the edge selection should correctly toggle based on the xor operation with wdtnmies, tested at the rising edge of mclk.
+Plan 352: nmi: that nmi remains stable and non-glitchy when asserted, ensuring that it triggers correctly without false signals during normal operation at every positive edge of aclk.
+Plan 353: nmi: that when nmi is asserted, per_dout reflects the expected output within two clock cycles of mclk, considering the edge selection logic and other relevant signal conditions.
+Plan 354: nmi: that the nmi signal is deasserted when reset_n is asserted, ensuring that the system properly resets and no unexpected non-maskable interrupts occur during the reset period.
+Plan 355: nmi: that when nmi is deasserted, the downstream module omsp_clock_mux does not change its output state due to nmi, verified over multiple cycles of smclk to ensure stability.
+Plan 356: nmi: that when nmi is asserted, the signal 'per_dout' will reflect the appropriate changes in the next clock cycle. Use the signals 'aclk' for the clock edge and 'nmi' for the trigger.
+Plan 357: nmi: that if nmi is deasserted for two consecutive clock cycles, the signal 'cpu_en' remains active. Use the signals 'nmi' and 'aclk' to verify the behavior.
+Plan 358: nmi: that when nmi transitions from low to high, the signal 'dbg_en' must be enabled within three clock cycles. Use the signals 'nmi', 'dbg_en', and 'aclk' for monitoring.
+Plan 359: nmi: that when the signal 'nmi' is stable for four clock cycles, the 'dma_ready' signal must also be stable. Use the signals 'nmi', 'dma_ready', and 'aclk' for verification.
+Plan 360: nmi: that if nmi is asserted, the signal 'puc_rst' must not be active in the following two clock cycles. Use the signals 'nmi', 'puc_rst', and 'aclk' to validate the behavior.
+
+Signal per_addr:
+Plan 361: per_addr: that when per_en is active during the current mclk cycle, the per_addr provided should be a 14-bit address.
+Plan 362: per_addr: that the register address per_addr is accessed correctly with a 16-bit word when per_en is high during the current mclk cycle.
+Plan 363: per_addr: that when per_en is high, per_addr should be valid and stable throughout the current mclk cycle and should not change until the next mclk cycle begins.
+Plan 364: per_addr: that per_addr remains unchanged during the mclk cycle when per_en is inactive, ensuring no unintended access to peripheral registers.
+Plan 365: per_addr: that per_addr points to the correct peripheral register address when per_en is high, ensuring correct data access and integrity during the mclk cycle.
+Plan 366: per_addr: that per_addr is correctly decoded to ensure it addresses the specific 16-bit peripheral register intended during a high state of per_en.
+Plan 367: per_addr: that when a reset signal puc_rst is asserted, per_addr should reset to a default or predetermined state before any subsequent per_en activity.
+Plan 368: per_addr: that during a clock cycle when per_en transitions from low to high, per_addr should immediately provide a valid 14-bit address for peripheral access.
+Plan 369: per_addr: that when per_addr is within the range of 0x1000 to 0x1FFF, per_dout will reflect the corresponding register value on the next rising edge of mclk, provided per_en is active.
+Plan 370: per_addr: that if per_en is active during a cycle and per_addr is set to 0x2000, then the data at per_dout will be available in the subsequent cycle.
+
+Signal per_din:
+Plan 371: per_din: that when per_din[7:0] is within the range of 128 to 255, in the next cycle, if wdtctl_wr is asserted, the value of per_din[7:0] masked by WDTCTL_MASK is loaded into wdtctl.
+Plan 372: per_din: that if per_din[15:8] is not equal to 8'h5a while wdtctl_wr is asserted, a wdtpw_error is generated in the next cycle.
+Plan 373: per_din: that when puc_rst is asserted, per_din has no effect on wdtctl in the subsequent cycle, resetting wdtctl to 8'h00.
+Plan 374: per_din: that if per_din[15:8] is equal to 8'h5a during a wdtctl_wr assertion, no wdtpw_error is generated in the subsequent cycle.
+Plan 375: per_din: that when puc_rst is deasserted and wdtctl_wr is asserted, the value of per_din[7:0] masked by WDTCTL_MASK is loaded into wdtctl on the next positive edge of mclk_wdtctl.
+Plan 376: per_din: that when per_din is within the range of 128 to 255, the wdtpw_error signal will be asserted in the next cycle if per_din[15:8] is not equal to 8'h5a.
+Plan 377: per_din: that if per_din[7:0] is written to wdtctl, it should be masked with WDTCTL_MASK and updated in the next cycle, provided that wdtctl_wr is asserted.
+Plan 378: per_din: that if puc_rst is asserted, the value of wdtctl should immediately reset to 8'h00, regardless of the state of per_din.
+Plan 379: per_din: that if per_din[15:8] is equal to 8'h5a during a wdtctl write operation, the wdtpw_error signal should not be asserted in the next cycle.
+Plan 380: per_din: that when per_din[7:0] is written to wdtctl and wdtctl_wr is asserted, wdttmsel and wdtnmies should reflect the updated bits 4 and 6 of wdtctl in the subsequent cycle.
+
+Signal per_dout:
+Plan 381: per_dout: that when PER_EN is active, the value on PER_DOUT should represent the current value of the addressed register on the next MCLK rising edge.
+Plan 382: per_dout: that when PER_EN transitions from active to inactive, PER_DOUT should hold the last valid register value for one MCLK cycle before transitioning to 0.
+Plan 383: per_dout: that when PER_ADDR is valid and PER_EN is active, the value on PER_DOUT should match the combinatorial output of the peripheral's read multiplexer during the same MCLK cycle.
+Plan 384: per_dout: that in any cycle where PER_EN is not active, the value on PER_DOUT should immediately become 0, regardless of the previous state.
+Plan 385: per_dout: that when a peripheral read operation is initiated with PER_EN active, PER_DOUT should reflect the addressed register value only for the duration of the current MCLK cycle.
+Plan 386: per_dout: that when PER_EN is active, per_dout should reflect the correct peripheral register value as determined by the address on per_addr during the same mclk cycle.
+Plan 387: per_dout: that when PER_EN becomes inactive, per_dout should return to 0 in the subsequent mclk cycle.
+Plan 388: per_dout: that when a read operation is initiated with PER_EN high, the value on per_dout should match the combinatorial output of the addressed register and clear to 0 one mclk cycle after PER_EN is deactivated.
+Plan 389: per_dout: that when per_addr points to an invalid or non-existent register, per_dout should output 0 regardless of the state of PER_EN.
+Plan 390: per_dout: that during a write operation initiated by PER_EN, per_dout should not be affected and maintain its value until a subsequent read operation is performed.
+
+Signal per_en:
+Plan 391: PER_EN: that when PER_EN is active, read access is executed during the current MCLK cycle, while write access is executed with the next MCLK rising edge.
+Plan 392: PER_EN: that if PER_EN is HIGH, the data on PER_DOUT must be valid during the current MCLK cycle and should not change in the subsequent cycle.
+Plan 393: PER_EN: that during a high state of PER_EN, the peripheral register address provided by PER_ADDR is accessed for read operations in the current MCLK cycle.
+Plan 394: PER_EN: that when PER_EN is deactivated, no read or write operations should be performed on the peripheries in the current or subsequent MCLK cycles.
+Plan 395: PER_EN: that the signal PER_EN, when active, allows read operations to be completed before the next MCLK rising edge, ensuring data stability on PER_DOUT during this period.
+Plan 396: per_en: that when per_en is active, read access is executed during the current mclk cycle, and the value of per_dout should reflect the register value at per_addr within the same cycle.
+Plan 397: per_en: that when per_en is asserted, write access occurs with the next mclk rising edge, and per_din should be the data written to the address specified by per_addr.
+Plan 398: per_en: that if per_en is high, then during the current mclk cycle, the value on per_dout matches the expected data from the peripheral register specified by per_addr.
+Plan 399: per_en: that per_en, when active, ensures that any write operation occurs one mclk cycle after the signal is asserted, with the data from per_din being written to per_addr.
+Plan 400: per_en: that during a high state of per_en, any read access during the mclk cycle results in per_dout reflecting the data from the address specified by per_addr without delay.
+
+Signal per_we:
+Plan 401: per_we: that when PER_WE[0] is asserted during a valid write access, the lower byte of the peripheral input word (PER_DIN) is written, and PER_DOUT is updated in the next cycle.
+Plan 402: per_we: that when PER_WE[1] is asserted during a valid write access, the upper byte of the peripheral input word (PER_DIN) is written, and PER_DOUT is updated in the next cycle.
+Plan 403: per_we: that if neither PER_WE[0] nor PER_WE[1] is asserted during a valid access, no write operation occurs, and PER_DOUT is set to 0 in the next cycle.
+Plan 404: per_we: that PER_DOUT reflects the correct peripheral input data (PER_DIN) corresponding to the bytes selected by PER_WE during the previous valid write cycle.
+Plan 405: per_we: that during a high active state of PER_WE, a valid write operation on the selected byte(s) occurs if and only if per_en is also asserted.
+Plan 406: per_we: that when PER_WE is deasserted, no write operation should occur, and PER_DOUT should remain unchanged unless reset or another valid action occurs.
+Plan 407: per_we: that a valid write operation is performed on the peripheral register when both per_en is high and the corresponding PER_WE bit for the desired byte is asserted.
+Plan 408: per_we: that when per_we[0] is set to high during a valid access, the lower byte of the peripheral input word, per_din, will be updated in the next cycle.
+Plan 409: per_we: that if per_we[1] is asserted during a valid access, the upper byte of the peripheral input word, per_din, will be updated in the subsequent cycle.
+Plan 410: per_we: that during a reset condition indicated by reset_n being low, per_we remains inactive regardless of other signals.
+
+Signal pmem_addr:
+Plan 411: pmem_addr: that when pmem_addr is set to any valid address, the data read from or written to the memory should correspond to that address on the next rising edge of mclk.
+Plan 412: pmem_addr: that if pmem_addr is within the range of 0x0000 to 0x7FFF, then the corresponding logical address calculated using the formula LOGICAL@=2*PHYSICAL@+0x10000-PMEM_SIZE should be valid for data access.
+Plan 413: pmem_addr: that when pmem_cen is active (LOW) and a valid pmem_addr is provided, the data at pmem_dout should reflect the content of the memory at that address on the next mclk rising edge.
+Plan 414: pmem_addr: that when pmem_cen is inactive (HIGH), changes to pmem_addr do not trigger any read or write operation, and pmem_dout remains unchanged on subsequent mclk cycles.
+Plan 415: pmem_addr: that after a reset (puc_rst goes HIGH to LOW), the first valid pmem_addr provided results in a memory access with the correct data being output at pmem_dout in the following mclk cycle.
+Plan 416: pmem_addr: that when pmem_addr is within the range of 1000 to 2000, in the next cycle pmem_dout should reflect the memory content at that address, provided pmem_cen is active and mclk is rising.
+Plan 417: pmem_addr: that if pmem_addr is set to 1500, within two cycles, pmem_dout should output the correct data from the program memory assuming pmem_cen is active and pmem_wen is not asserted.
+Plan 418: pmem_addr: that pmem_addr transitions from 0x2000 to 0x3000 should result in pmem_dout reflecting the new address data within the next cycle when pmem_cen is low active and mclk is rising.
+Plan 419: pmem_addr: that when the system is not in reset (reset_n is high) and pmem_cen is active, pmem_addr should consistently provide valid memory addresses on every rising edge of mclk.
+Plan 420: pmem_addr: that pmem_addr retains its value during a dbg_freeze event, ensuring no address change occurs until dbg_freeze is deasserted, given pmem_cen was low active before the freeze.
+
+Signal pmem_cen:
+Plan 421: pmem_cen: that when pmem_cen is low, a read or write access will be executed on the next rising edge of mclk, ensuring that the pmem_addr is valid and within the addressable range.
+Plan 422: pmem_cen: that when pmem_cen transitions from high to low, the pmem_dout should provide the correct data from the specified pmem_addr on the next rising edge of mclk.
+Plan 423: pmem_cen: that during a low state of pmem_cen, any change in pmem_addr should be ignored until pmem_cen returns to high.
+Plan 424: pmem_cen: that if pmem_cen remains low for multiple clock cycles of mclk, consecutive read or write operations should be executed successfully without error.
+Plan 425: pmem_cen: that the signal pmem_cen remains high during reset (puc_rst asserted), ensuring no unintended memory operations occur.
+Plan 426: pmem_cen: that when pmem_cen is asserted low, pmem_dout should reflect the data at the current pmem_addr immediately after the mclk rising edge, confirming memory coherence.
+Plan 427: pmem_cen: that pmem_cen is asserted low only when cpu_en is active, ensuring memory operations occur only when the CPU is enabled.
+Plan 428: pmem_cen: that the transition of pmem_cen from high to low is synchronized with aclk_en being high, ensuring proper timing for memory access operations.
+Plan 429: pmem_cen: that changes in pmem_cen state from high to low result in appropriate read/write operations only if pmem_wen is correctly set, verifying write enable conditions.
+Plan 430: pmem_cen: that if pmem_cen is deasserted (high) during any mclk cycle, no read or write operation should occur, and pmem_dout remains unchanged from the previous value.
+
+Signal pmem_din:
+Plan 431: pmem_din: that when pmem_din is within the range of 100 to 200, in the next cycle pmem_din will remain within the range of 90 to 210. Use the signals 'mclk' for the clock edge and 'pmem_din' for the data being checked.
+Plan 432: pmem_din: that the input data pmem_din is within the valid range when puc_rst is deasserted. Use the signals 'puc_rst', 'mclk', and 'pmem_din'.
+Plan 433: pmem_din: that if the input data 'pmem_din' is within the range of 50 to 150 inclusive, then in the subsequent cycles, 'pmem_din' must continue to be within the range of 40 to 160 inclusive. Use the signals 'pmem_din' and 'mclk'.
+Plan 434: pmem_din: that the input data pmem_din has a value between 10 and 100, inclusive, 2 clock cycles after the reset signal puc_rst becomes deasserted. Use the signals 'puc_rst', 'mclk', and 'pmem_din'.
+Plan 435: pmem_din: that the input data signal 'pmem_din' is within the range 0 to 255 inclusive, starting from three clock cycles after the reset signal 'puc_rst' becomes deasserted. Use the signals 'puc_rst', 'mclk', and 'pmem_din'.
+Plan 436: pmem_din: that when pmem_din is within the range of 100 to 150, in the next cycle pmem_din will remain within the range of 90 to 150. Use the signals 'mclk' for the clock edge and 'pmem_din' for the data being checked.
+Plan 437: pmem_din: that if the input data 'pmem_din' is within the range of 50 to 100 inclusive, then in the subsequent cycles, 'pmem_din' must continue to be within the range of 30 to 100 inclusive. Use the signals 'pmem_din' and 'mclk'.
+Plan 438: pmem_din: that the input data pmem_din has a value between 20 and 80, inclusive, 3 clock cycles after the reset signal puc_rst becomes deasserted. Use the signals 'puc_rst', 'mclk', and 'pmem_din'.
+Plan 439: pmem_din: that the input data signal 'pmem_din' is within the range 10 to 60 inclusive, starting from four clock cycles after the reset signal 'puc_rst' becomes deasserted. Use the signals 'puc_rst', 'mclk', and 'pmem_din'.
+Plan 440: pmem_din: that if the pmem_din signal has a value between 50 and 150 inclusive, then in the subsequent cycles, pmem_din must continue to be within the range of 40 to 160 inclusive. Use the signals 'mclk' and 'pmem_din'.
+
+Signal pmem_dout:
+Plan 441: pmem_dout: that when pmem_cen is low (active), pmem_dout will be updated with every valid read or write access, ensuring data consistency across operations.
+Plan 442: pmem_dout: that during a system reset, indicated by puc_rst being high, pmem_dout should hold its previous state and not update until the reset is deasserted.
+Plan 443: pmem_dout: that if dma_we is high, indicating a write operation, pmem_dout should not change, maintaining its state until the write operation is complete.
+Plan 444: pmem_dout: that when scan_enable is active, pmem_dout should remain constant, ensuring it does not interfere with scan operations.
+Plan 445: pmem_dout: that in the absence of any write operation (dma_we low), pmem_dout should only change upon valid read operations, verified by pmem_cen being low.
+Plan 446: pmem_dout: that when pmem_dout is within the range of 100 to 200, in the next cycle pmem_dout will remain within the range of 100 to 220. Use the signals 'aclk' for the clock edge and 'pmem_dout' for the data being checked.
+Plan 447: pmem_dout: that the output data pmem_dout is within the valid range when not in reset. Use the signals 'puc_rst', 'aclk', and 'pmem_dout'.
+Plan 448: pmem_dout: that if the output data 'pmem_dout' is within the range of 50 to 150 inclusive, then in the subsequent cycles, 'pmem_dout' must continue to be within the range of 30 to 150 inclusive. Use the signals 'pmem_dout' and 'aclk'.
+Plan 449: pmem_dout: that the output data pmem_dout has a value between 120 and 180, inclusive, 2 clock cycles after the reset signal puc_rst becomes deasserted. Use the signals 'puc_rst', 'aclk', and 'pmem_dout'.
+Plan 450: pmem_dout: that the output data signal 'pmem_dout' is within the range 10 to 90 inclusive, starting from three clock cycles after the reset signal 'puc_rst' becomes deasserted. Use the signals 'puc_rst', 'aclk', and 'pmem_dout'.
+
+Signal pmem_wen:
+Plan 451: pmem_wen: that when pmem_cen is LOW, pmem_wen[0] will ensure a write operation is performed on the lower byte of the program memory during a valid access.
+Plan 452: pmem_wen: that when pmem_cen is LOW and pmem_wen[1] is asserted, a write operation will be performed on the upper byte of the program memory during a valid access.
+Plan 453: pmem_wen: that during a clock cycle when pmem_cen is LOW, if both pmem_wen[0] and pmem_wen[1] are LOW, both the lower and upper bytes of the program memory are written with pmem_din.
+Plan 454: pmem_wen: that if pmem_cen is HIGH, no write operation occurs, regardless of the state of pmem_wen[0] and pmem_wen[1].
+Plan 455: pmem_wen: that during a valid write access, pmem_wen[0] being LOW ensures that only the lower byte of pmem_dout is updated with pmem_din.
+Plan 456: pmem_wen: that during a valid write access, pmem_wen[1] being LOW ensures that only the upper byte of pmem_dout is updated with pmem_din.
+Plan 457: pmem_wen: that when pmem_cen transitions from HIGH to LOW, the state of pmem_wen determines which bytes of pmem_dout are updated with pmem_din.
+Plan 458: pmem_wen: that during a valid access, if pmem_cen is LOW and both pmem_wen[0] and pmem_wen[1] are HIGH, no write occurs in the program memory.
+Plan 459: pmem_wen: that if pmem_wen[0] is LOW, the lower byte of pmem_din is written to memory during a valid write access when pmem_cen is LOW.
+Plan 460: pmem_wen: that if pmem_wen[1] is LOW, the upper byte of pmem_din is written to memory during a valid write access when pmem_cen is LOW.
+
+Signal puc_rst:
+Plan 461: puc_rst: that when puc_rst is asserted, the signal test_cnt is reset to 8'h00 on the next rising edge of mclk or smclk.
+Plan 462: puc_rst: that upon assertion of puc_rst, the system transitions to a reset state and all operations driven by mclk are halted until puc_rst is deasserted.
+Plan 463: puc_rst: that during the assertion of puc_rst, the dma_ready signal becomes inactive, indicating that the system is in a reset state and not ready for DMA operations.
+Plan 464: puc_rst: that if puc_rst is asserted, the signal smclk_en is ignored, and no increment operation occurs on test_cnt until puc_rst is deasserted.
+Plan 465: puc_rst: that when puc_rst is deasserted, the system resumes normal operations on the next positive edge of mclk, with smclk controlling the incrementation of test_cnt if smclk_en is active.
+Plan 466: puc_rst: that when puc_rst is asserted, the register 'test_cnt' is reset to 8'h00 on the next posedge of mclk.
+Plan 467: puc_rst: that after puc_rst is deasserted, the signal smclk_en allows 'test_cnt' to increment by 8'h01 on each posedge of mclk if smclk is enabled.
+Plan 468: puc_rst: that when puc_rst is asserted, the system enters a known reset state by driving all relevant control signals to their reset values on the next posedge of mclk.
+Plan 469: puc_rst: that if puc_rst is deasserted, the system should resume normal operation, ensuring 'test_cnt' increments correctly on each posedge of mclk when smclk_en is high.
+Plan 470: puc_rst: that whenever puc_rst is asserted while smclk_en is active, the 'test_cnt' register immediately resets to 8'h00 regardless of the state of smclk.
+
+Signal reset_n:
+Plan 471: reset_n: that when reset_n is deasserted, the signal puc_rst should become deasserted within two clock cycles of mclk.
+Plan 472: reset_n: that after reset_n is asserted, the signal aclk_en should be disabled until reset_n is deasserted.
+Plan 473: reset_n: that if reset_n is asserted, the signals dmem_din and dmem_dout should remain stable and not change values until reset_n is deasserted.
+Plan 474: reset_n: that when reset_n transitions from asserted to deasserted, the signal smclk_en should be enabled within three clock cycles.
+Plan 475: reset_n: that if reset_n is asserted, the signal cpu_en must be deasserted until reset_n is deasserted.
+Plan 476: reset_n: that if reset_n is asserted, the signals dma_en and dma_ready should remain low until reset_n is deasserted.
+Plan 477: reset_n: that when reset_n is deasserted, the signal irq should be enabled within four clock cycles.
+Plan 478: reset_n: that after reset_n is deasserted, the signal dco_wkup should be asserted within two clock cycles of dco_clk.
+Plan 479: reset_n: that if reset_n is asserted, the signal pmem_cen should remain high until reset_n is deasserted.
+Plan 480: reset_n: that when reset_n transitions from deasserted to asserted, the signals dbg_uart_rxd and dbg_uart_txd should be disabled immediately.
+
+Signal scan_enable:
+Plan 481: scan_enable: that when scan_mode is set, scan_enable must be asserted during the shift phase to ensure all clock gates are enabled, and must be deasserted during the capture phase to restore the functional behavior of the clock gate.
+Plan 482: scan_enable: that if the scan_enable is asserted during the shift phase, then mclk and smclk should be running on dco_clk, ensuring the proper operation of the clock muxes in scan mode.
+Plan 483: scan_enable: that the scan_enable signal is deasserted during the capture phase to allow the watchdog mux to run on smclk, ensuring the proper functional behavior of the clock gate.
+Plan 484: scan_enable: that if lfxt_clk is enabled, scan_enable must be deasserted to allow the system to operate correctly under the lfxt clock domain.
+Plan 485: scan_enable: that during any asserted state of scan_mode, scan_enable must be asserted to ensure that all clock gates instantiated in the design are enabled for proper scan shifting.
+Plan 486: scan_enable: that when scan_enable is set during the shift phase, the omsp_clock_gate module maintains its intended behavior for clock gating by ensuring scan_enable is cleared during the capture phase to restore functional behavior.
+Plan 487: scan_enable: that setting scan_enable high enables the DCO_CLK to drive both MCLK and SMCLK clock muxes, ensuring proper scanning operation as intended in scan mode.
+Plan 488: scan_enable: that when scan_enable is deasserted, the normal functional behavior of the clock muxes is restored, with the MCLK and SMCLK no longer driven solely by the DCO_CLK.
+Plan 489: scan_enable: that if scan_enable is asserted, the SMCLK should be derived from DCO_CLK, ensuring that the watchdog operates correctly in scan mode.
+Plan 490: scan_enable: that enabling scan_enable during a shift phase does not inadvertently affect the LFXT_CLK input port, provided that the LFXT clock domain is not enabled, thus maintaining system stability.
+
+Signal scan_mode:
+Plan 491: scan_mode: that when scan_mode is asserted, the system transitions from functional mode to scan mode within two clock cycles, using the signals 'scan_mode' and 'mclk'.
+Plan 492: scan_mode: that if scan_mode is deasserted, the system remains in functional mode, and scan_enable is not asserted, using the signals 'scan_mode', 'scan_enable', and 'mclk'.
+Plan 493: scan_mode: that when scan_mode is asserted, scan_enable becomes active within the next clock cycle, using the signals 'scan_mode', 'scan_enable', and 'mclk'.
+Plan 494: scan_mode: that while scan_mode is asserted, the clock mux selection remains on the scan clock path, using the signals 'scan_mode', 'smclk', and 'aclk'.
+Plan 495: scan_mode: that deasserting scan_mode will return the system to its previous functional clock state within three clock cycles, using the signals 'scan_mode', 'mclk', and 'aclk'.
+Plan 496: scan_mode: that when scan_mode is asserted, the omsp_watchdog module switches to scan mode, and scan_enable is asserted in the next cycle.
+Plan 497: scan_mode: that when scan_mode is asserted and reset_n is deasserted, the system remains in scan mode without any reset intervention.
+Plan 498: scan_mode: that when scan_mode is deasserted, the system transitions back to functional mode in the subsequent cycle, and scan_enable becomes deasserted.
+Plan 499: scan_mode: that scan_mode remains asserted throughout the entire duration of scan testing, ensuring uninterrupted scan operations.
+Plan 500: scan_mode: that if scan_enable is asserted while scan_mode is asserted, the system correctly processes scan inputs and generates expected outputs in sync with smclk.
+
+Signal smclk:
+Plan 501: smclk: that when the signal 'cpu_en' is deasserted, the 'smclk' should be switched off within two clock cycles.
+Plan 502: smclk: that if 'smclk_en' is asserted while 'dbg_en' is deasserted, 'smclk' should remain active for at least three clock cycles.
+Plan 503: smclk: that when 'reset_n' is asserted, 'smclk' should remain stable and active for five consecutive clock cycles.
+Plan 504: smclk: that if 'dbg_freeze' is asserted, 'smclk' must transition to a low state within the next cycle.
+Plan 505: smclk: that when 'mclk' is switched off by setting 'cpu_en' low, 'smclk' should also switch off if 'cpuoff_en' is defined.
+Plan 506: smclk: that if 'smclk_en' is deasserted while 'dco_enable' is active, 'smclk' should be disabled within the next two clock cycles.
+Plan 507: smclk: that when 'puc_rst' transitions from low to high, the 'smclk' should be reset and inactive by the next clock cycle.
+Plan 508: smclk: that during the condition where 'dma_en' is asserted, and 'dma_priority' is high, 'smclk' should remain active throughout the operation.
+Plan 509: smclk: that if 'lfxt_enable' is deasserted while 'smclk_en' is asserted, 'smclk' should switch to an inactive state within three clock cycles.
+Plan 510: smclk: that when 'dco_wkup' is asserted, 'smclk' should become active within one clock cycle if 'scg1' is not defined.
+
+Signal smclk_en:
+Plan 511: smclk_en: that when smclk_en is asserted, the signal mclk should increment the test_cnt by 1 on the next cycle, using the signals 'mclk', 'puc_rst', and 'smclk_en'.
+Plan 512: smclk_en: that if smclk_en is deasserted, the test_cnt should remain unchanged in the subsequent cycles, using the signals 'mclk', 'puc_rst', and 'smclk_en'.
+Plan 513: smclk_en: that smclk_en selects the clock source correctly, switching between dco_clk and lfxt_clk based on the BCSCTL2.SELS configuration, using the signals 'dco_clk', 'lfxt_clk', and 'smclk_en'.
+Plan 514: smclk_en: that when puc_rst is asserted, the test_cnt is reset to 8'h00 regardless of the state of smclk_en, using the signals 'mclk', 'puc_rst', and 'smclk_en'.
+Plan 515: smclk_en: that the smclk_en divider operates correctly, dividing the clock by 1, 2, 4, or 8 as set by the BCSCTL2.DIVSx configuration, using the signals 'smclk', 'mclk', and 'smclk_en'.
+Plan 516: smclk_en: that smclk_en is propagated correctly through the cross-module path from omsp_sync_cell to omsp_scan_mux, ensuring no delays or errors occur, using the signals 'smclk_en' and 'scan_enable'.
+Plan 517: smclk_en: that smclk_en is propagated correctly through the cross-module path from omsp_sync_cell to omsp_frontend, ensuring no delays or errors occur, using the signals 'smclk_en' and 'scan_mode'.
+Plan 518: smclk_en: that when smclk_en is asserted, test_cnt increments by 1 on the next rising edge of mclk, provided puc_rst is not asserted.
+Plan 519: smclk_en: that if smclk_en is deasserted, test_cnt remains unchanged on the next rising edge of mclk, unless puc_rst is asserted.
+Plan 520: smclk_en: that immediately after puc_rst is asserted, test_cnt resets to 8'h00, regardless of the state of smclk_en.
+
+Signal wkup:
+Plan 521: wkup: that when the signal 'wkup' is asserted, the 'puc_rst' signal should not be active in the next cycle, ensuring that the system does not reset immediately after a wake-up event.
+Plan 522: wkup: that when 'wkup' is triggered, within the next three clock cycles controlled by 'aclk', the 'cpu_en' signal should be asserted to indicate that the CPU is enabled for operation.
+Plan 523: wkup: that if 'wkup' becomes active, the 'dbg_en' signal should remain inactive to prevent any debugging operations from interfering with the wake-up sequence.
+Plan 524: wkup: that in the presence of 'wkup', the 'scan_enable' signal should be deactivated within two 'aclk' cycles to ensure that scan operations do not conflict with the wake-up process.
+Plan 525: wkup: that following the activation of 'wkup', the 'dco_clk' signal should be enabled within four clock cycles to facilitate clocking operations post wake-up.
+Plan 526: wkup: that when 'wkup' is asserted, the 'dco_wkup' signal should also assert within one clock cycle to ensure proper synchronization of digital controlled oscillator wake-up activities.
+Plan 527: wkup: that if 'wkup' is active, the 'dma_wkup' signal should follow suit within three 'aclk' cycles, enabling DMA operations after the system wake-up.
+Plan 528: wkup: that upon activation of 'wkup', the system should ensure 'irq' remains inactive for the subsequent five cycles to avoid unnecessary interrupts during the initial wake-up phase.
+Plan 529: wkup: that the 'lfxt_wkup' signal should be activated within two cycles after 'wkup' to ensure the low-frequency crystal oscillator is ready for operations post wake-up.
+Plan 530: wkup: that if 'wkup' is triggered, the 'mclk' signal should be asserted simultaneously to provide the necessary clock for subsequent operations.
+

@@ -1,0 +1,132 @@
+Signal bus_adr:
+Plan 1: bus_adr: that when bus_adr is 0, in the next cycle, bus_rdt outputs the concatenation of bus_rdt_pwr_sel and bus_rdt_ctl_sts, provided BDW is 32. Use the signals 'clk' for the clock edge and 'bus_adr' for the address being checked.
+Plan 2: bus_adr: that if bus_adr[0] is 1'b1, then in the subsequent cycle, bus_rdt should shift cdr_o by 16 bits and concatenate with cdr_n, assuming BDW is 32. Use the signals 'clk', 'bus_adr', and 'bus_rdt'.
+Plan 3: bus_adr: that when bus_adr[1] is 1'b0 and bus_adr[0] is 1'b0, then bus_rdt should output bus_rdt_ctl_sts, provided BDW is 8. Use the signals 'clk', 'bus_adr', and 'bus_rdt'.
+Plan 4: bus_adr: that if bus_adr[1] is 1'b0 and bus_adr[0] is 1'b1, then in the subsequent cycles, bus_rdt should output bus_rdt_pwr_sel, assuming BDW is 8. Use the signals 'clk', 'bus_adr', and 'bus_rdt'.
+Plan 5: bus_adr: that when bus_adr[1] is 1'b1 and bus_adr[0] is 1'b0, bus_rdt should output cdr_n, provided BDW is 8. Use the signals 'clk', 'bus_adr', and 'bus_rdt'.
+Plan 6: bus_adr: that if the bus_wen signal is asserted, bus_adr should correctly propagate its value to the module sockit_owm without alteration. Use the signals 'clk', 'bus_adr', and 'bus_wen'.
+Plan 7: bus_adr: that if bus_wen is deasserted, any change in bus_adr should not affect the output of bus_rdt. Use the signals 'clk', 'bus_adr', and 'bus_wen'.
+Plan 8: bus_adr: that changes in bus_adr propagate to the module sockit_owm with a path length of 3 nodes, ensuring timely signal flow. Use the signals 'clk' and 'bus_adr'.
+Plan 9: bus_adr: that the path from bus_wen_cdr_n_assignment to bus_adr should maintain a consistent path length of 4 nodes, ensuring no signal integrity issues. Use the signals 'clk' and 'bus_adr'.
+Plan 10: that when bus_adr is set to an even value, the bus_rdt signal will correctly assign data from bus_rdt_pwr_sel and bus_rdt_ctl_sts on the next clock cycle, using clk for synchronization.
+
+Signal bus_irq:
+Plan 11: bus_irq: that when bus_irq is asserted, the signal bus_wdt will be used in the subsequent assignment to owr_oen_assignment within the sockit_owm module.
+Plan 12: bus_irq: that the bus_irq signal will trigger an appropriate response in the system, ensuring that the bus_rdt reflects the expected data values when bus_ren is active.
+Plan 13: bus_irq: that upon bus_irq activation, the system will correctly handle data through bus_adr and bus_wdt, ensuring that no data corruption occurs when bus_wen is active.
+Plan 14: bus_irq: that the bus_irq signal remains deasserted when the system is in reset mode, ensuring no unintended interrupts occur during initialization.
+Plan 15: bus_irq: that when bus_irq is triggered, the signal bus_rdt should correctly reflect any changes made by bus_wen to bus_wdt within the next clock cycle, maintaining data integrity.
+Plan 16: bus_irq: that if bus_irq is asserted, the system will correctly update the bus_adr to access the appropriate memory location as indicated by the incoming address signals.
+Plan 17: bus_irq: that the assertion of bus_irq leads to a corresponding change in bus_ren, ensuring that read operations are correctly initiated and completed in the system.
+Plan 18: bus_irq: that when the system clock clk experiences a rising edge, and bus_irq is asserted, the subsequent operations involving bus_wen will correctly modify the data in bus_wdt as expected.
+Plan 19: bus_irq: that when bus_irq is asserted, the signal bus_adr must not change for the next two clock cycles, using the signals 'clk' and 'bus_adr'.
+Plan 20: bus_irq: that if bus_irq is deasserted, any ongoing read operation indicated by bus_ren should be halted immediately, using the signals 'bus_ren' and 'clk'.
+
+Signal bus_rdt:
+Plan 21: bus_rdt: that when bus_rdt is read, the value of wb_dat_r matches bus_rdt within the same cycle. Use the signals 'clk' for the clock edge.
+Plan 22: bus_rdt: that if the bus_rdt is within the range of 100 to 150 inclusive, then in the next cycle, bus_wdt will reflect the same range. Use the signals 'clk', 'bus_rdt', and 'bus_wdt'.
+Plan 23: bus_rdt: that when bus_ren is asserted, bus_rdt holds valid data until bus_wen is asserted in a subsequent cycle. Use the signals 'bus_ren', 'bus_wen', 'clk', and 'bus_rdt'.
+Plan 24: bus_rdt: that in the absence of reset (rst is deasserted), bus_rdt is able to provide data within the range of 0 to 255, inclusive, when bus_adr is valid. Use the signals 'rst', 'clk', 'bus_rdt', and 'bus_adr'.
+Plan 25: bus_rdt: that three clock cycles after bus_ren is deasserted, bus_rdt will not provide any new data. Use the signals 'bus_ren', 'clk', and 'bus_rdt'.
+Plan 26: bus_rdt: that when bus_ren is active and bus_rdt is within the range of 100 to 200, in the next clock cycle bus_rdt will remain within the range of 80 to 220. Use the signals 'clk' and 'bus_rdt'.
+Plan 27: bus_rdt: that if the reset signal 'rst' is deasserted, then bus_rdt should have a value between 50 and 150 inclusive, after three clock cycles. Use the signals 'rst', 'clk', and 'bus_rdt'.
+Plan 28: bus_rdt: that during the active phase of bus_ren, if bus_rdt is within the range of 0 to 255, it should remain within this range in the subsequent cycle. Use the signals 'clk', 'bus_ren', and 'bus_rdt'.
+Plan 29: bus_rdt: that if bus_wen is inactive and bus_rdt is in the range of 10 to 100 inclusive, then bus_rdt will maintain a value within the range of 5 to 105 in the following cycle. Use the signals 'clk', 'bus_wen', and 'bus_rdt'.
+Plan 30: bus_rdt: that when the system is not in reset, bus_rdt is expected to stabilize within the range of 0 to 255 inclusive, five clock cycles after bus_ren becomes active. Use the signals 'rst', 'clk', 'bus_ren', and 'bus_rdt'.
+
+Signal bus_ren:
+Plan 31: bus_ren: that when bus_ren is asserted, in the next cycle, bus_rdt must provide valid data, indicating the completion of a reset or read/write operation on the 1-wire interface. Use the signals 'clk', 'bus_rdt', and 'bus_ren'.
+Plan 32: bus_ren: that when bus_ren goes high, bus_irq should be checked in the subsequent cycle to ensure it is cleared after reading the control/status register. Use the signals 'clk', 'bus_irq', and 'bus_ren'.
+Plan 33: bus_ren: that after bus_ren is asserted, bus_waitrequest should remain constant at '0' in the following cycles to confirm immediate readiness of the bus. Use the signals 'clk', 'bus_waitrequest', and 'bus_ren'.
+Plan 34: bus_ren: that bus_ren remains active only for one cycle during which valid read data is available on bus_rdt, ensuring proper synchronization of data retrieval. Use the signals 'clk', 'bus_rdt', and 'bus_ren'.
+Plan 35: bus_ren: that when bus_ren is asserted, the interrupt status should change only after data from the control/status register is read and the interrupt is cleared. Use the signals 'clk', 'bus_irq', and 'bus_ren'.
+Plan 36: bus_ren: that when bus_ren is asserted, the read data bus_rdt is valid only during the first cycle, and in subsequent cycles, bus_rdt may change due to interrupt status being cleared. Use the signal 'clk' for the clock edge verification.
+Plan 37: bus_ren: that after bus_ren is activated, the interrupt signal clears once the control/status register is read, confirming the completion of the reset or read/write cycle. Use the signal 'clk' to verify the timing of this event.
+Plan 38: bus_ren: that bus_ren remains asserted for exactly one clock cycle, ensuring that bus_waitrequest is constantly '0'. Use the signal 'clk' to monitor the clock cycle duration.
+Plan 39: bus_ren: that when bus_ren is deasserted, any subsequent read operations should not alter the bus_rdt signal until bus_ren is asserted again. Use the signal 'clk' to monitor the bus_rdt stability.
+Plan 40: bus_ren: that regardless of the state of bus_ren, the bus_irq signal should accurately reflect the presence of any interrupts, ensuring that the bus_ren_ctl_sts_assignment is correctly updated. Use 'clk' to verify the timing of these updates.
+
+Signal bus_wdt:
+Plan 41: bus_wdt: that when bus_wdt is within the range of 10 to 20, in the next cycle bus_wdt will remain within the range of 5 to 25. Use the signals 'clk' for the clock edge and 'bus_wdt' for the data being checked.
+Plan 42: bus_wdt: that if the reset signal 'rst' is deasserted, the bus_wdt signal must be within the range of 0 to 255 in the subsequent clock cycles. Use the signals 'rst', 'clk', and 'bus_wdt'.
+Plan 43: bus_wdt: that when bus_wdt transitions from a low state to a high state, the bus_ren signal should be asserted in the next clock cycle. Use the signals 'clk', 'bus_wdt', and 'bus_ren'.
+Plan 44: bus_wdt: that the bus_wdt signal remains stable and does not change its value within three consecutive clock cycles after the bus_adr signal is asserted. Use the signals 'clk', 'bus_wdt', and 'bus_adr'.
+Plan 45: bus_wdt: that when bus_wen is asserted, the bus_wdt signal should not be in the high state for more than two consecutive clock cycles. Use the signals 'clk', 'bus_wdt', and 'bus_wen'.
+Plan 46: bus_wdt: that when bus_wdt is asserted during a clock cycle, the signal bus_adr should be stable and not change in the subsequent cycle. Use the signals 'clk', 'bus_wdt', and 'bus_adr'.
+Plan 47: bus_wdt: that if bus_wdt is active, bus_irq must remain inactive in the same cycle. Use the signals 'bus_wdt' and 'bus_irq'.
+Plan 48: bus_wdt: that upon reset deassertion, the signal bus_wdt should remain low for at least three consecutive clock cycles. Use the signals 'rst', 'clk', and 'bus_wdt'.
+Plan 49: bus_wdt: that if bus_wdt is set high, bus_ren must also be high within the same cycle to ensure read operation readiness. Use the signals 'bus_wdt' and 'bus_ren'.
+Plan 50: bus_wdt: that when bus_wdt is high, the bus_rdt signal should reflect valid data corresponding to the current bus_adr value within one clock cycle. Use the signals 'clk', 'bus_wdt', 'bus_rdt', and 'bus_adr'.
+
+Signal bus_wen:
+Plan 51: bus_wen: that when bus_wen is asserted, within the same clock cycle the signal bus_adr should correctly represent the target address for the write operation, utilizing the signal 'clk' to determine the timing.
+Plan 52: bus_wen: that when bus_wen is deasserted, the bus_rdt signal should reflect no change in data for the next two clock cycles, verified using 'clk' for timing.
+Plan 53: bus_wen: that if the bus_wen signal is active, the bus_wdt signal should hold a valid data value, ensuring data integrity during the write process.
+Plan 54: bus_wen: that when the system is in reset, indicated by 'rst', the bus_wen signal must remain inactive regardless of any other conditions.
+Plan 55: bus_wen: that following the deassertion of 'rst', bus_wen should only become active after at least three clock cycles as determined by 'clk'.
+Plan 56: bus_wen: that the bus_wen signal must not be active simultaneously with the bus_ren signal, ensuring no read and write operations occur concurrently on the same bus line.
+Plan 57: bus_wen: that when bus_wen is active and the bus_irq signal is asserted, the system should prioritize handling the interrupt request before completing the write operation.
+Plan 58: bus_wen: that in the event of a power signal being ignored, as indicated by owr_e, bus_wen should still maintain its state to ensure consistency in write operations.
+Plan 59: bus_wen: that when bus_wen is asserted, the owr_p signal should indicate that the data on the bus is being driven by the primary source.
+Plan 60: bus_wen: that when the clock signal 'clk' toggles, any change in the bus_wen signal should be immediately reflected in the corresponding data signals such as bus_adr and bus_wdt.
+
+Signal clk:
+Plan 61: clk: that the signal 'clk' toggles its value between 1 and 0 every TCP/2 time units in a consistent manner throughout the simulation.
+Plan 62: clk: that the signal 'clk' is high for half of its cycle time and low for the other half, ensuring a 50% duty cycle.
+Plan 63: clk: that after the reset signal 'rst' is deasserted, the signal 'clk' continues to toggle without interruption.
+Plan 64: clk: that during and after the reset sequence, the signal 'clk' maintains a consistent frequency as defined by the clock generation logic.
+Plan 65: clk: that the rising and falling edges of the signal 'clk' occur predictably at each half cycle, ensuring synchronous operation with other signals.
+Plan 66: clk: that when the reset signal 'rst' is asserted and then deasserted, the signal 'clk' remains unaffected and continues its toggling sequence.
+Plan 67: clk: that the signal 'clk' starts at a logic high ('1') and follows the defined toggling pattern throughout the test.
+Plan 68: clk: that the transition of 'clk' from high to low and low to high occurs precisely at the expected intervals, maintaining timing integrity across the design.
+Plan 69: clk: that when the reset signal 'rst' is deasserted, the 'clk' signal toggles between 1'b1 and 1'b0 at each half period defined by #(TCP/2).
+Plan 70: clk: that during the reset phase, when 'rst' is asserted, the 'clk' signal continues to oscillate, ensuring proper clock generation even while the system is in reset.
+
+Signal owr_e:
+Plan 71: owr_e: that when owr_e is asserted, the output signal owr_i must be driven to 1'b0 on the next clock cycle.
+Plan 72: owr_e: that if owr_e is deasserted, the output signal owr_i should remain in a high-impedance state (1'bz) in the subsequent cycle.
+Plan 73: owr_e: that when owr_e transitions from low to high, the output owr_i should reflect a logic low (1'b0) immediately in the next clock cycle.
+Plan 74: owr_e: that if owr_e is held high for three consecutive clock cycles, owr_i should consistently output 1'b0 during those cycles.
+Plan 75: owr_e: that when owr_e is low, any transitions on the other control signals such as bus_wen, bus_ren, and bus_irq should not affect the state of owr_i, which should remain in high-impedance (1'bz).
+Plan 76: owr_e: that during a reset (rst asserted), the state of owr_e should not affect the output owr_i, which should default to a high-impedance state (1'bz) once the reset is deasserted.
+Plan 77: owr_e: that if owr_e is toggled from high to low and back to high within two clock cycles, owr_i should transition to 1'bz and then back to 1'b0 in subsequent cycles.
+Plan 78: owr_e: that when owr_e is asserted (logic high), the signal owr_i should be driven low (0) in the subsequent cycle.
+Plan 79: owr_e: that if owr_e is deasserted (logic low), the signal owr_i should be in high impedance (1'bz) state in the next cycle.
+Plan 80: owr_e: that during the reset condition (rst is active), owr_e should be driven to a default state of 0.
+
+Signal owr_i:
+Plan 81: owr_i: that when owr_i is enabled by owr_e, the signal owr_i should reflect the value of owr after one clock cycle of clk, assuming owr_e is high.
+Plan 82: owr_i: that if owr_e is asserted while rst is low, owr_i should accurately capture the state of owr_p in the subsequent clock cycle of clk.
+Plan 83: owr_i: that when rst is deasserted, within two clock cycles of clk, owr_i should match the value of owr_p provided owr_e remains high.
+Plan 84: owr_i: that during the activation of owr_e, owr_i should follow the value of owr_p, and any changes in owr_p must be reflected in owr_i within one clk cycle.
+Plan 85: owr_i: that upon the deassertion of rst, owr_i should maintain a stable value corresponding to owr_p over the next three cycles of clk, given that owr_e is continuously high.
+Plan 86: owr_i: that when clk is toggled with owr_e enabled, any transition in owr_p should be mirrored by owr_i in the subsequent clk cycle, assuming rst is low.
+Plan 87: owr_i: that after rst is released, owr_i should consistently represent the state of owr_p within a maximum of two clk cycles, contingent on owr_e being active.
+Plan 88: owr_i: that when owr_i is driven high, it should remain high for the next two clock cycles, using 'clk' to monitor the cycles.
+Plan 89: owr_i: that when owr_i is driven low, it should transition to high within three clock cycles after the enabling signal 'owr_e' is asserted, using 'clk' to track the cycles.
+Plan 90: owr_i: that if owr_i is set to a logic level of '1', it must return to a logic level of '0' within four clock cycles following the deassertion of 'rst', using 'clk' to verify the cycles.
+
+Signal owr_p:
+Plan 91: owr_p: that when owr_p is asserted, the signal should maintain an asserted state for at least two consecutive clock cycles of 'clk'.
+Plan 92: owr_p: that if owr_p is deasserted, then during the subsequent clock cycle, the owr_p signal remains deasserted unless overridden by owr_e.
+Plan 93: owr_p: that when the rst signal is asserted, owr_p should be deasserted immediately and remain deasserted for the duration of the reset.
+Plan 94: owr_p: that the owr_p signal must be deasserted if the bus_adr signal matches a predefined address pattern while bus_wen is asserted.
+Plan 95: owr_p: that owr_p maintains its current state for at least three clock cycles of 'clk' after the rst signal is deasserted.
+Plan 96: owr_p: that during any bus_irq event, owr_p should remain unchanged regardless of the state of other signals.
+Plan 97: owr_p: that when the bus_ren signal is asserted, owr_p should not transition from its current state until bus_ren is deasserted.
+Plan 98: owr_p: that when owr_p is active and supplies extra power, the signal must remain active for at least two clock cycles of 'clk' before transitioning to an inactive state.
+Plan 99: owr_p: that if owr_p is not supplying extra power (i.e., set to 0), it should remain at 0 in the next cycle unless explicitly activated by the module logic.
+Plan 100: owr_p: that the signal owr_p transitions from inactive to active state only when the reset signal 'rst' is deasserted and 'clk' is in a rising edge.
+
+Signal rst:
+Plan 101: rst: that when the reset signal 'rst' is asserted, the signal 'bus_wdt' is cleared in the following clock cycle and remains cleared until 'rst' is deasserted. Use the signal 'clk' for the clock edge.
+Plan 102: rst: that after the reset signal 'rst' is deasserted, the signal 'bus_adr' is set to an initial value of 0 and remains stable for at least three clock cycles. Use the signal 'clk' for the clock edge.
+Plan 103: rst: that when the reset signal 'rst' is asserted, the signal 'bus_irq' is disabled, and it remains disabled until 'rst' is deasserted. Use the signal 'clk' for the clock edge.
+Plan 104: rst: that the signal 'bus_ren' remains inactive during the assertion of the reset signal 'rst' and becomes active within two clock cycles after 'rst' is deasserted. Use the signal 'clk' for the clock edge.
+Plan 105: rst: that when the reset signal 'rst' is deasserted, the signal 'bus_wen' is enabled exactly four clock cycles later. Use the signal 'clk' for the clock edge.
+Plan 106: rst: that the signal 'owr_e' transitions to a known safe state upon the assertion of the reset signal 'rst' and holds that state until 'rst' is deasserted. Use the signal 'clk' for the clock edge.
+Plan 107: rst: that when the reset signal 'rst' is asserted, the signal 'owr_i' is driven to logic low and remains low until 'rst' is deasserted. Use the signal 'clk' for the clock edge.
+Plan 108: rst: that after the reset signal 'rst' is deasserted, the signal 'owr_p' is set to high impedance within five clock cycles. Use the signal 'clk' for the clock edge.
+Plan 109: rst: that when the rst signal is asserted, the bus_wdt signal in the module sockit_owm transitions to a known safe state within the next two clock cycles using clk as the clock reference.
+Plan 110: rst: that the rst signal, when deasserted, ensures that the bus_irq signal is not set for at least three subsequent clock cycles using clk for timing.
+

@@ -1,0 +1,24 @@
+`ASSERT(OnlyOneDatapath_A, module_active && data_valid_i && (st == StIdle) |-> $onehot0({opcode_readstatus, opcode_readjedec, opcode_readsfdp, opcode_readcmd}))  // module=spi_cmdparse
+`ASSERT(ReqAlwaysAccepted_A, sys_sram_req[i] |-> sys_sram_gnt[i])  // module=spi_device
+`ASSERT(CioSdoEnOffWhenInactive, cio_csb_i && cio_tpm_csb_i -> cio_sd_en_o === 0)  // module=spi_device
+`ASSERT(reAfterRv, $rose(reg_re || reg_we) |=> tl_o_pre.d_valid, clk_i, !rst_ni)  // module=spi_device_reg_top
+`ASSERT(en2addrHit, (reg_we || reg_re) |-> $onehot0(addr_hit), clk_i, !rst_ni)  // module=spi_device_reg_top
+`ASSERT(IoModeDefault_A, $rose(rst_ni) |-> io_mode_i == SingleIO, clk_i, 0)  // module=spi_s2p
+`ASSERT(IoModeChangeValid_A, $changed(io_mode_i) |-> first_beat)  // module=spi_p2s
+`ASSERT(ValidCmdConfig_A, main_st == MainAddress |-> (cmd_info_i.addr_mode != AddrDisabled && cmd_info_i.payload_dir == PayloadOut && cmd_info_i.valid))  // module=spi_readcmd
+`ASSERT(AddrIncNotAssertInAddressState_A, addr_inc |-> main_st != MainAddress)  // module=spi_readcmd
+`ASSERT(IoModeDefault_A, $rose(rst_ni) |-> io_mode_i == SingleIO, clk_i, 0)  // module=spi_s2p
+`ASSERT(SckFifoAddrLatchCondition_A, sck_fifoaddr_latch |=> $past(sck_st_q) == StAddr && (sck_st_q inside {StWait, StStartByte} || invalid_locality), clk_in_i, !rst_ni)  // module=spi_tpm
+`ASSERT(CmdAddrAvailable_A, sck_cmdaddr_wvalid |-> sck_cmdaddr_wready, clk_in_i, !rst_ni)  // module=spi_tpm
+`ASSERT(WrFifoAvailable_A, sck_wrfifo_wvalid |-> sck_wrfifo_wready, clk_in_i, !rst_ni)  // module=spi_tpm
+`ASSERT(CmdAddrInfo_A, $fell(cmdaddr_shift_en) && !csb_i && sys_clk_tpm_cfg.tpm_en && is_tpm_reg_q |-> (locality == sck_cmdaddr_wdata_q[15:12]) && (cmd_type == sck_cmdaddr_wdata_q[31]), clk_in_i, !rst_ni)  // module=spi_tpm
+`ASSERT(LocalityLatchCondition_A, check_locality|-> (cmdaddr_bitcnt == 5'h 1b), clk_in_i, !rst_ni)  // module=spi_tpm
+`ASSERT(HwRegCondition_A, check_hw_reg |-> (cmdaddr_bitcnt == 5'h 1D), clk_in_i, !rst_ni)  // module=spi_tpm
+`ASSERT(HwRegCondition2_a, $rose(is_hw_reg) |-> is_tpm_reg_q && !invalid_locality && !sys_clk_tpm_cfg.hw_reg_dis, clk_in_i, !rst_ni)  // module=spi_tpm
+`ASSERT(CmdAddrBitCntInAddrSt_A, (sck_st_q == StAddr) && sck_p2s_valid |-> (cmdaddr_bitcnt inside {[23:31]}), clk_in_i, !rst_ni)  // module=spi_tpm
+`ASSERT(StartWithAddressUpdate_A, start_i |-> address_update_i)  // module=spid_readbuffer
+`ASSERT(NotOverflow_A, sram_l2m_o.req && !sram_l2m_o.we |-> !sram_fifo_full)  // module=spid_readsram
+`ASSERT(SramReadOnly_A, sram_l2m_o.req |-> !sram_l2m_o.we)  // module=spid_readsram
+`ASSERT(FifoNotEmpty_A, fifo_rready_i |-> unused_fifo_depth != 0)  // module=spid_readsram
+`ASSERT(CmdFifoPush_A, cmdfifo_wvalid && cmdfifo_wready |=> cmdfifo_depth != 0, clk_i, !sys_rst_ni)  // module=spid_upload
+`ASSERT(FifosOnlyOneValid_A, $onehot0({cmdfifo_wvalid, addrfifo_wvalid, payload_wvalid}))  // module=spid_upload

@@ -1,0 +1,26 @@
+# API keys
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Pipeline outputs: one folder per run, large and regenerable
+designs/*/runs/
+# Cached natural-language summaries of each SVA (model output)
+designs/*/nl_summaries.json
+
+# Results written by the scripts in tools/
+analysis/*
+!analysis/.gitkeep
+
+# JasperGold work directories (tools/jg_metrics.py) and Slurm logs
+jg_work*/
+jgproject/
+jg_metrics_*.out
+
+# Batch-mode journal and response cache
+.batch_cache/

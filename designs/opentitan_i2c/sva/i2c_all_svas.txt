@@ -1,0 +1,10 @@
+`ASSERT(SclOutputGlitch_A, $rose(scl_o) |-> ##1 scl_o)  // module=i2c_target_fsm
+`ASSERT(OupBufWreadyAfterSramRead_A, sram_read_in_prev_cyc_q |-> oup_buf_wready)  // module=i2c_fifo_sync_sram_adapter
+`ASSERT(NoSramWriteWhenFull_A, sram_full |-> !sram_incr_wr_ptr)  // module=i2c_fifo_sync_sram_adapter
+`ASSERT(NoSramReadWhenEmpty_A, sram_empty |-> !sram_incr_rd_ptr)  // module=i2c_fifo_sync_sram_adapter
+`ASSERT(NoErr_A, !err_o)  // module=i2c_fifo_sync_sram_adapter
+`ASSERT(reAfterRv, $rose(reg_re || reg_we) |=> tl_o_pre.d_valid, clk_i, !rst_ni)  // module=i2c_reg_top
+`ASSERT(en2addrHit, (reg_we || reg_re) |-> $onehot0(addr_hit), clk_i, !rst_ni)  // module=i2c_reg_top
+`ASSERT(SclOutputGlitch_A, $rose(scl_o) |-> ##1 scl_o)  // module=i2c_target_fsm
+`ASSERT(AcqDepthRdCheck_A, ((state_q == TransmitSetup) && (acq_fifo_depth_i > '0)) |-> (acq_fifo_depth_i == 1) && acq_fifo_rdata_i[0])  // module=i2c_target_fsm
+`ASSERT(AcqFifoDeepEnough_A, AcqFifoDepth > 2)  // module=i2c_target_fsm

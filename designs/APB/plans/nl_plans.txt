@@ -1,0 +1,252 @@
+Signal ERROR:
+Plan 1: ERROR: that when the ERROR signal is asserted, the PSLVERR signal is also asserted in the next clock cycle. Use the signals 'ERROR', 'PSLVERR', and 'PCLK'.
+Plan 2: ERROR: that when the ERROR signal is deasserted, the PSELx signal is deasserted in the subsequent cycle. Use the signals 'ERROR', 'PSELx', and 'PCLK'.
+Plan 3: ERROR: that if the ERROR signal is asserted during the reset condition (PRESETn is deasserted), the INTERNAL_I2C_REGISTER_CONFIG and INTERNAL_I2C_REGISTER_TIMEOUT both remain at 14'd0. Use the signals 'ERROR', 'PRESETn', 'INTERNAL_I2C_REGISTER_CONFIG', and 'INTERNAL_I2C_REGISTER_TIMEOUT'.
+Plan 4: ERROR: that when the ERROR signal is asserted, the PREADY signal is affected in the subsequent cycle according to the path analysis. Use the signals 'ERROR', 'PREADY', and 'PCLK'.
+Plan 5: ERROR: that when the ERROR signal is asserted, the INT_TX and INT_RX signals do not change state in the following cycle. Use the signals 'ERROR', 'INT_TX', 'INT_RX', and 'PCLK'.
+Plan 6: ERROR: that if the ERROR signal is asserted, the READ_DATA_ON_RX signal is not affected in the next cycle. Use the signals 'ERROR', 'READ_DATA_ON_RX', and 'PCLK'.
+Plan 7: ERROR: that when the signal ERROR is asserted, the signal PSLVERR will also be asserted in the same cycle, indicating an error condition from the I2C core.
+Plan 8: ERROR: that if the signal ERROR is deasserted, the signal PSELx will eventually be deasserted four clock cycles later, following the path analysis from ERROR to PSELx.
+Plan 9: ERROR: that the signal ERROR, when asserted, causes the PREADY signal to reflect the error condition within two cycles, by propagating through the apb module.
+Plan 10: ERROR: that after the ERROR signal is asserted, the signal PRDATA will reflect the error condition by ensuring PRDATA is read from the appropriate source within three cycles.
+
+Signal INTERNAL_I2C_REGISTER_CONFIG:
+Plan 11: INTERNAL_I2C_REGISTER_CONFIG: that when PADDR is 32'd8, PSELx is 1'b1, PWRITE is 1'b1, and PREADY is 1'b1, INTERNAL_I2C_REGISTER_CONFIG will be assigned the value of PWDATA[13:0] in the next clock cycle.
+Plan 12: INTERNAL_I2C_REGISTER_CONFIG: that when PADDR is not equal to 32'd8, PSELx is 1'b1, PWRITE is 1'b1, and PREADY is 1'b1, the value of INTERNAL_I2C_REGISTER_CONFIG will remain unchanged in the next clock cycle.
+Plan 13: INTERNAL_I2C_REGISTER_CONFIG: that if PADDR is 32'd8, PSELx is 1'b1, PWRITE is 1'b1, and PREADY is 1'b1, then after three clock cycles, INTERNAL_I2C_REGISTER_CONFIG will retain the value of PWDATA[13:0].
+Plan 14: INTERNAL_I2C_REGISTER_CONFIG: that when PRESETn is deasserted, INTERNAL_I2C_REGISTER_CONFIG retains its last known value and does not get updated by PWDATA.
+Plan 15: INTERNAL_I2C_REGISTER_CONFIG: that when PADDR is 32'd8, PSELx is 1'b1, PWRITE is 1'b1, PREADY is 1'b1, and PWDATA is within the range of 0 to 16383, INTERNAL_I2C_REGISTER_CONFIG will reflect the value of PWDATA[13:0] in the next clock cycle.
+Plan 16: INTERNAL_I2C_REGISTER_CONFIG: that when PADDR is 32'd8, PSELx is asserted, PWRITE is asserted, and PREADY is asserted, INTERNAL_I2C_REGISTER_CONFIG should be updated with the lower 14 bits of PWDATA on the next clock cycle using PCLK.
+Plan 17: INTERNAL_I2C_REGISTER_CONFIG: that when PADDR is not 32'd8 or PSELx is not asserted or PWRITE is not asserted or PREADY is not asserted, INTERNAL_I2C_REGISTER_CONFIG should retain its previous value on the next clock cycle using PCLK.
+Plan 18: INTERNAL_I2C_REGISTER_CONFIG: that after a reset, indicated by PRESETn becoming deasserted, three clock cycles later, if PADDR equals 32'd8, PSELx is asserted, PWRITE is asserted, and PREADY is asserted, then INTERNAL_I2C_REGISTER_CONFIG will be set to PWDATA[13:0] on the next clock cycle using PCLK.
+Plan 19: INTERNAL_I2C_REGISTER_CONFIG: that when PADDR is 32'd8, PSELx is asserted, PWRITE is asserted, and PREADY is asserted, INTERNAL_I2C_REGISTER_CONFIG should not exceed the range of 0 to 16383 (14-bit value) on the next clock cycle using PCLK.
+Plan 20: INTERNAL_I2C_REGISTER_CONFIG: that if PADDR equals 32'd8 and PSELx, PWRITE, and PREADY are all asserted, then INTERNAL_I2C_REGISTER_CONFIG must reflect the value of PWDATA[13:0] on the subsequent clock cycle using PCLK, as long as PRESETn is asserted.
+
+Signal INTERNAL_I2C_REGISTER_TIMEOUT:
+Plan 21: INTERNAL_I2C_REGISTER_TIMEOUT: that when PADDR is set to 32'd12, PSELx is 1'b1, PWRITE is 1'b1, and PREADY is 1'b1, the value of PWDATA[13:0] is correctly assigned to INTERNAL_I2C_REGISTER_TIMEOUT in the following clock cycle, using the signals PADDR, PSELx, PWRITE, PREADY, and PWDATA.
+Plan 22: INTERNAL_I2C_REGISTER_TIMEOUT: that when the value of INTERNAL_I2C_REGISTER_TIMEOUT is set, it remains stable across subsequent cycles when PCLK is toggled, provided no new write operation is initiated, using the signals INTERNAL_I2C_REGISTER_TIMEOUT, PCLK, PADDR, PSELx, PWRITE, and PREADY.
+Plan 23: INTERNAL_I2C_REGISTER_TIMEOUT: that if PADDR is set to 32'd12 and a write operation is initiated with PSELx as 1'b1 and PWRITE as 1'b1, the INTERNAL_I2C_REGISTER_TIMEOUT is updated only if PREADY is 1'b1, using the signals PADDR, PSELx, PWRITE, PREADY, and INTERNAL_I2C_REGISTER_TIMEOUT.
+Plan 24: INTERNAL_I2C_REGISTER_TIMEOUT: that when PRESETn is deasserted, the INTERNAL_I2C_REGISTER_TIMEOUT is reset to a default value within three clock cycles, using the signals PRESETn, PCLK, and INTERNAL_I2C_REGISTER_TIMEOUT.
+Plan 25: INTERNAL_I2C_REGISTER_TIMEOUT: that the value of INTERNAL_I2C_REGISTER_TIMEOUT is not modified during read operations, which occur when PADDR is 32'd12, PSELx is 1'b1, and PWRITE is 1'b0, using the signals PADDR, PSELx, PWRITE, and INTERNAL_I2C_REGISTER_TIMEOUT.
+Plan 26: INTERNAL_I2C_REGISTER_TIMEOUT: that when PADDR is 32'd12, PSELx is 1'b1, PWRITE is 1'b1, and PREADY is 1'b1, then INTERNAL_I2C_REGISTER_TIMEOUT should be set to the value of PWDATA[13:0] in the next clock cycle.
+Plan 27: INTERNAL_I2C_REGISTER_TIMEOUT: that if PRESETn is deasserted, the INTERNAL_I2C_REGISTER_TIMEOUT should remain unchanged regardless of other signal values.
+Plan 28: INTERNAL_I2C_REGISTER_TIMEOUT: that after setting INTERNAL_I2C_REGISTER_TIMEOUT using PWDATA[13:0], the value should be held constant unless PADDR, PSELx, PWRITE, and PREADY conditions are met again.
+Plan 29: INTERNAL_I2C_REGISTER_TIMEOUT: that when PCLK has a rising edge and PADDR is 32'd12, if PSELx is 0, INTERNAL_I2C_REGISTER_TIMEOUT should remain unchanged.
+Plan 30: INTERNAL_I2C_REGISTER_TIMEOUT: that if PWRITE is 0, INTERNAL_I2C_REGISTER_TIMEOUT should not change its value, regardless of PADDR, PSELx, or PREADY conditions.
+
+Signal INT_RX:
+Plan 31: INT_RX: that when INT_RX is asserted, the signal RX_EMPTY should be checked in the subsequent cycle to confirm it transitions to high, indicating the RX FIFO is empty. Use the signals 'PCLK', 'INT_RX', and 'RX_EMPTY'.
+Plan 32: INT_RX: that if INT_RX is deasserted, ensure that the RX FIFO is not empty by verifying that RX_EMPTY remains low in the next cycle. Use the signals 'PCLK', 'INT_RX', and 'RX_EMPTY'.
+Plan 33: INT_RX: that when INT_RX becomes high, the system should check for PSLVERR to ensure no erroneous read or write operation occurred without INT_RX being high. Use the signals 'INT_RX', 'PSLVERR', and 'PCLK'.
+Plan 34: INT_RX: that upon INT_RX being high, the INT_TX signal should remain low in the following cycle, confirming no simultaneous empty states for both RX and TX FIFOs. Use the signals 'INT_RX', 'INT_TX', and 'PCLK'.
+Plan 35: INT_RX: that if INT_RX is high, then in the next cycle, PRDATA should reflect valid data from the RX FIFO, indicating a successful read operation. Use the signals 'INT_RX', 'PRDATA', and 'PCLK'.
+Plan 36: INT_RX: that when the RX_EMPTY signal is high, the INT_RX signal will be asserted on the subsequent clock cycle. Use the signals 'PCLK', 'INT_RX', and 'RX_EMPTY'.
+Plan 37: INT_RX: that if the INT_RX signal is asserted, it will remain asserted until RX_EMPTY becomes low, indicating data is available in the FIFO. Use the signals 'INT_RX', 'RX_EMPTY', and 'PCLK'.
+Plan 38: INT_RX: that when the PSELx signal is asserted and RX_EMPTY is high, the INT_RX signal should be asserted within two clock cycles. Use the signals 'PSELx', 'RX_EMPTY', 'INT_RX', and 'PCLK'.
+Plan 39: INT_RX: that the INT_RX signal is deasserted immediately when the RX_EMPTY signal is low. Use the signals 'INT_RX', 'RX_EMPTY', and 'PCLK'.
+Plan 40: INT_RX: that after the INT_RX signal is asserted due to RX_EMPTY being high, it will remain asserted for at least three clock cycles. Use the signals 'INT_RX', 'RX_EMPTY', and 'PCLK'.
+
+Signal INT_TX:
+Plan 41: INT_TX: that when INT_TX is asserted, the FIFO is empty, indicating it is ready to receive more data. Use the signals 'INT_TX', 'PCLK', and 'TX_EMPTY'.
+Plan 42: INT_TX: that INT_TX is asserted only after the entire data is transmitted from the FIFO. Use the signals 'INT_TX', 'PCLK', and 'TX_EMPTY'.
+Plan 43: INT_TX: that after a reset is deasserted, INT_TX becomes high only when the FIFO is ready to accept new data. Use the signals 'PRESETn', 'PCLK', 'INT_TX', and 'TX_EMPTY'.
+Plan 44: INT_TX: that INT_TX remains deasserted while the FIFO is not empty, indicating it is still transmitting data. Use the signals 'INT_TX', 'PCLK', and 'TX_EMPTY'.
+Plan 45: INT_TX: that INT_TX is deasserted when the FIFO is not ready to receive data immediately after the reset is deasserted. Use the signals 'PRESETn', 'PCLK', 'INT_TX', and 'TX_EMPTY'.
+Plan 46: INT_TX: that INT_TX is only asserted after the configuration register is written and the clock is generated. Use the signals 'INT_TX', 'PCLK', and 'INTERNAL_I2C_REGISTER_CONFIG'.
+Plan 47: INT_TX: that when INT_TX is asserted, the module has completed transmitting all data stored in the FIFO. Use the signals 'INT_TX', 'PCLK', and 'TX_EMPTY'.
+Plan 48: INT_TX: that when the module finishes transmitting all data stored in the FIFO, the INT_TX signal is asserted, indicating that the FIFO is ready to receive more data. Use the signals 'PCLK' for the clock edge and 'INT_TX' for the interrupt signal being checked.
+Plan 49: INT_TX: that the INT_TX signal is only asserted after a reset and configuration of the INTERNAL_I2C_REGISTER_CONFIG register, followed by data transmission completion. Use 'PRESETn', 'PCLK', and 'INT_TX' to verify this behavior.
+Plan 50: INT_TX: that INT_TX is not asserted if the FIFO is not yet empty, ensuring that data is transmitted completely before the interrupt is triggered. Use 'PCLK', 'TX_EMPTY', and 'INT_TX' to ensure correct signal assertion.
+
+Signal PADDR:
+Plan 51: PADDR: that when PADDR is set to 0h, PWRITE must be high and PWDATA should be valid during the same clock cycle. Use the signals 'PCLK', 'PADDR', 'PWRITE', and 'PWDATA'.
+Plan 52: PADDR: that when PADDR is set to 4h, in the following cycle, PRDATA should be captured if PREADY is high and PENABLE is asserted. Use the signals 'PCLK', 'PADDR', 'PRDATA', 'PREADY', 'PENABLE'.
+Plan 53: PADDR: that when accessing the TX FIFO, PADDR should be set to 0h. Check that PWRITE is high and WR_ENA is asserted within the same cycle. Use the signals 'PCLK', 'PADDR', 'PWRITE', and 'WR_ENA'.
+Plan 54: PADDR: that for a read operation from RX FIFO, PADDR is set to 4h, and subsequently, READ_DATA_ON_RX is valid when PREADY is asserted. Use the signals 'PCLK', 'PADDR', 'READ_DATA_ON_RX', 'PREADY'.
+Plan 55: PADDR: that when PADDR changes from 0h to 4h, RX_EMPTY should be checked to ensure it is not asserted before reading data. Use the signals 'PCLK', 'PADDR', and 'RX_EMPTY'.
+Plan 56: PADDR: that PADDR remains stable for at least two clock cycles during any data transfer, ensuring data integrity is maintained. Use the signals 'PCLK' and 'PADDR'.
+Plan 57: PADDR: that when PADDR is set to any value outside the valid range (0h and 4h), an ERROR is asserted in the same cycle. Use the signals 'PCLK', 'PADDR', and 'ERROR'.
+Plan 58: PADDR: that the signal PADDR is set to 0h for write operations to the TX FIFO when PWRITE is high and PENABLE is asserted, ensuring correct data transfer while using signals 'PCLK', 'PWRITE', and 'PENABLE'.
+Plan 59: PADDR: that when accessing the RX FIFO, the PADDR is set to 4h and PENABLE is asserted, confirming that the correct data path is followed during read operations by using signals 'PCLK', 'PENABLE', and 'PSELx'.
+Plan 60: PADDR: that during consecutive write cycles to TX FIFO, PADDR remains at 0h and PREADY is high, ensuring data is correctly written over multiple cycles by utilizing signals 'PCLK', 'PREADY', and 'PSELx'.
+
+Signal PCLK:
+Plan 61: PCLK: that when PCLK is active, the signal PREADY must transition from low to high within two clock cycles if PENABLE is also high.
+Plan 62: PCLK: that upon the rising edge of PCLK, if PSELx is asserted, PREADY should become active within three clock cycles.
+Plan 63: PCLK: that on every rising edge of PCLK, if PRESETn is deasserted, the signal PSELx should be checked to ensure it is within its valid state range.
+Plan 64: PCLK: that whenever PCLK transitions from low to high, any active write operations indicated by PWRITE should be completed within the same cycle.
+Plan 65: PCLK: that for each rising edge of PCLK, the INT_RX signal should be monitored to ensure it only asserts when a valid RX FIFO condition is met.
+Plan 66: PCLK: that after three consecutive rising edges of PCLK, if PENABLE is not asserted, PREADY should remain in its inactive state.
+Plan 67: PCLK: that during the transition of PCLK from low to high, if PRESETn is asserted, all operations should default to their safe reset states within one clock cycle.
+Plan 68: PCLK: that on every rising edge of PCLK, the signal PWRITE should be checked to ensure it accurately reflects the intended read or write operation, particularly when interfacing with I²C.
+Plan 69: PCLK: that when PCLK is active, the signal PREADY should transition to a high state within 4 clock cycles.
+Plan 70: PCLK: that when PCLK is toggled, the signal PSELx should be asserted before any write operation is initiated by setting PWRITE high.
+
+Signal PENABLE:
+Plan 71: PENABLE: that when PENABLE is asserted HIGH, the signal PREADY should be asserted in the subsequent cycle, indicating that the I²C data is ready for read or write. Use the signals 'PCLK', 'PENABLE', and 'PREADY'.
+Plan 72: PENABLE: that when PENABLE is LOW during one clock cycle, the signal WR_ENA should remain LOW, ensuring no write enable is mistakenly triggered. Use the signals 'PCLK', 'PENABLE', and 'WR_ENA'.
+Plan 73: PENABLE: that if PENABLE transitions from LOW to HIGH, the INT_RX signal should be checked to ensure it remains LOW, confirming no interruption occurs during this transition. Use the signals 'PCLK', 'PENABLE', and 'INT_RX'.
+Plan 74: PENABLE: that when PENABLE is HIGH, the system should ensure that the signal PSLVERR remains LOW, indicating no slave error occurs during the data transaction. Use the signals 'PCLK', 'PENABLE', and 'PSLVERR'.
+Plan 75: PENABLE: that if PENABLE is asserted and the system is not in reset as indicated by PRESETn being HIGH, the signal PRDATA should be stable and valid for reading. Use the signals 'PCLK', 'PENABLE', 'PRESETn', and 'PRDATA'.
+Plan 76: PENABLE: that when PENABLE is high, PREADY will be asserted within two clock cycles. Use the signals 'PENABLE', 'PCLK', and 'PREADY'.
+Plan 77: PENABLE: that if PENABLE is low, the signal PRDATA should not change its value in the current cycle. Use the signals 'PENABLE', 'PCLK', and 'PRDATA'.
+Plan 78: PENABLE: that when PENABLE is asserted, INT_RX should be deasserted within the next three clock cycles. Use the signals 'PENABLE', 'PCLK', and 'INT_RX'.
+Plan 79: PENABLE: that during a write operation (with PWRITE high), PENABLE must be high for the signal PWDATA to be valid. Use the signals 'PENABLE', 'PCLK', 'PWRITE', and 'PWDATA'.
+Plan 80: PENABLE: that when PENABLE is deasserted, the PSELx signal should not change state on the next clock cycle. Use the signals 'PENABLE', 'PCLK', and 'PSELx'.
+
+Signal PRDATA:
+Plan 81: PRDATA: that when PRDATA is read with a value between 100 and 150 inclusive, in the subsequent cycle, PRDATA remains within the range of 90 to 160 inclusive. Use the signals 'PCLK' and 'PRDATA'.
+Plan 82: PRDATA: that the output data PRDATA is equal to zero immediately after the reset signal PRESETn is asserted. Use the signals 'PRESETn', 'PCLK', and 'PRDATA'.
+Plan 83: PRDATA: that if the signal PSELx is high and PRDATA is read, then the output data PRDATA should match the value present on the PADDR signal. Use the signals 'PSELx', 'PCLK', 'PRDATA', and 'PADDR'.
+Plan 84: PRDATA: that when INT_RX is high, indicating RX FIFO is EMPTY, the PRDATA should read a value of zero. Use the signals 'INT_RX', 'PCLK', and 'PRDATA'.
+Plan 85: PRDATA: that when PSLVERR is asserted after a read operation, PRDATA should not change for two clock cycles. Use the signals 'PSLVERR', 'PCLK', and 'PRDATA'.
+Plan 86: PRDATA: that if PREADY is low, PRDATA values should remain stable until PREADY becomes high. Use the signals 'PREADY', 'PCLK', and 'PRDATA'.
+Plan 87: PRDATA: that upon the assertion of the READ_DATA_ON_RX signal, the PRDATA should reflect the data from the RX FIFO in the following cycle. Use the signals 'READ_DATA_ON_RX', 'PCLK', and 'PRDATA'.
+Plan 88: PRDATA: that when the RX_EMPTY signal is high, indicating the RX FIFO is empty, PRDATA should read as zero. Use the signals 'RX_EMPTY', 'PCLK', and 'PRDATA'.
+Plan 89: PRDATA: that after the WRITE_DATA_ON_TX signal is deasserted, any subsequent read operation on PRDATA should not reflect the last written data. Use the signals 'WRITE_DATA_ON_TX', 'PCLK', and 'PRDATA'.
+Plan 90: PRDATA: that when PRDATA outputs data, it should match the data previously written to RX FIFO using the signal PWDATA, within one clock cycle of PCLK.
+
+Signal PREADY:
+Plan 91: PREADY: that when PENABLE is high and PSELx is asserted, PREADY will be high in the next clock cycle PCLK to indicate data is ready.
+Plan 92: PREADY: that if PWRITE is high, indicating a write operation, PREADY will be asserted within two clock cycles of PCLK after the write data is valid.
+Plan 93: PREADY: that PREADY is deasserted when PRESETn is low, ensuring that no read or write operations can occur during a reset.
+Plan 94: PREADY: that PREADY remains low until PENABLE and PSELx are both high, signifying that the interface is ready for a read or write operation.
+Plan 95: PREADY: that upon the assertion of PSELx and PENABLE, PREADY will be asserted within three clock cycles of PCLK, indicating the APB block's readiness.
+Plan 96: PREADY: that when PENABLE is high, PREADY should be asserted within two clock cycles. Use the signals 'PENABLE', 'PCLK', and 'PREADY'.
+Plan 97: PREADY: that PREADY becomes deasserted immediately after PRESETn is asserted and remains deasserted until PRESETn is deasserted. Use the signals 'PRESETn', 'PCLK', and 'PREADY'.
+Plan 98: PREADY: that when PSELx is active and PWRITE is high, PREADY indicates the readiness for a write operation within one clock cycle. Use the signals 'PSELx', 'PWRITE', 'PCLK', and 'PREADY'.
+Plan 99: PREADY: that PREADY stays asserted if PADDR is addressed correctly and PENABLE remains high with no interruption. Use the signals 'PADDR', 'PENABLE', 'PCLK', and 'PREADY'.
+Plan 100: PREADY: that PREADY is deasserted when there is an ERROR signal asserted, indicating the system is not ready for further operations. Use the signals 'ERROR', 'PCLK', and 'PREADY'.
+
+Signal PRESETn:
+Plan 101: PRESETn: that when the reset signal PRESETn is asserted low, the output signal PREADY must be set to a low state within the next two clock cycles. Use the signals 'PRESETn', 'PCLK', and 'PREADY'.
+Plan 102: PRESETn: that the reset signal PRESETn remains low for at least three consecutive clock cycles to ensure a complete reset of the system. Use the signals 'PRESETn' and 'PCLK'.
+Plan 103: PRESETn: that once the reset signal PRESETn is deasserted high, the signal PENABLE should be asserted high within the next four clock cycles to indicate readiness for data operations. Use the signals 'PRESETn', 'PCLK', and 'PENABLE'.
+Plan 104: PRESETn: that after the reset signal PRESETn goes from low to high, the signal PSELx must be asserted high within five clock cycles to select the I²C module for operation. Use the signals 'PRESETn', 'PCLK', and 'PSELx'.
+Plan 105: PRESETn: that the signal INT_RX should remain low during the assertion of the reset signal PRESETn and should only go high after PRESETn is deasserted and the system is ready for data reception. Use the signals 'PRESETn', 'PCLK', and 'INT_RX'.
+Plan 106: PRESETn: that when the reset signal PRESETn is asserted (LOW), all output signals including PRDATA and PSLVERR are driven to their default states in the next clock cycle. Use the signals 'PRESETn', 'PCLK', 'PRDATA', and 'PSLVERR'.
+Plan 107: PRESETn: that after the reset signal PRESETn is deasserted (HIGH), the signal PREADY is asserted (HIGH) within 2 clock cycles to indicate that the system is ready. Use the signals 'PRESETn', 'PCLK', and 'PREADY'.
+Plan 108: PRESETn: that when PRESETn is asserted (LOW), the signals INT_RX and INT_TX are deasserted (LOW) immediately, ensuring no interrupts occur during reset. Use the signals 'PRESETn', 'PCLK', 'INT_RX', and 'INT_TX'.
+Plan 109: PRESETn: that three clock cycles after PRESETn is deasserted (HIGH), the signal RX_EMPTY reflects the actual empty status of the RX FIFO buffer. Use the signals 'PRESETn', 'PCLK', and 'RX_EMPTY'.
+Plan 110: PRESETn: that when PRESETn is asserted (LOW), the internal configuration registers INTERNAL_I2C_REGISTER_CONFIG and INTERNAL_I2C_REGISTER_TIMEOUT reset to their initial values within one clock cycle. Use the signals 'PRESETn', 'PCLK', 'INTERNAL_I2C_REGISTER_CONFIG', and 'INTERNAL_I2C_REGISTER_TIMEOUT'.
+
+Signal PSELx:
+Plan 111: PSELx: that when PSELx is asserted high, the signal PREADY should be high in the subsequent cycle, indicating that the I2C data is ready to be read or written. Use the signals 'PSELx', 'PREADY', and 'PCLK'.
+Plan 112: PSELx: that if PSELx is low, the signal PREADY should remain low, indicating that the APB block is not selected for I2C operations. Use the signals 'PSELx', 'PREADY', and 'PCLK'.
+Plan 113: PSELx: that following the deassertion of the reset signal PRESETn, PSELx must be high to select the I2C for a valid operation within three clock cycles. Use the signals 'PSELx', 'PRESETn', and 'PCLK'.
+Plan 114: PSELx: that when PSELx is high, and PWRITE is also high, the signal INT_TX should be asserted, indicating that the TX FIFO is empty and ready for a write operation. Use the signals 'PSELx', 'PWRITE', 'INT_TX', and 'PCLK'.
+Plan 115: PSELx: that if PSELx is high and PENABLE is asserted, the data stability verification point should confirm the stability of the data in the subsequent cycle. Use the signals 'PSELx', 'PENABLE', 'PCLK', and the verification point 'data_stability'.
+Plan 116: PSELx: that when PSELx is asserted HIGH, in the next clock cycle with 'PCLK', PREADY must be ready to respond to APB block data.
+Plan 117: PSELx: that if PSELx is deasserted (LOW) during a read operation, as indicated by PWRITE being LOW, then the output PRDATA should not change in the subsequent cycle.
+Plan 118: PSELx: that when PSELx is asserted HIGH and PENABLE is HIGH, the INT_RX signal should be monitored for any interruptions indicating RX FIFO status.
+Plan 119: PSELx: that when PSELx is active and PRESETn is deasserted (HIGH), the system should ensure that no erroneous PSLVERR is generated in the next cycle.
+Plan 120: PSELx: that if PSELx is HIGH, indicating an active selection of the I²C module, then the signal PADDR should reflect the correct address for the operation in the subsequent cycle.
+
+Signal PSLVERR:
+Plan 121: PSLVERR: that when the signal 'PADDR' is set to 0h and 'PWRITE' is high, indicating a write operation, 'PSLVERR' should remain low, ensuring no error is present during valid TX FIFO write operation. Use 'PCLK' for synchronization.
+Plan 122: PSLVERR: that during a read operation from RX FIFO, if 'PADDR' is set to 4h and 'RX_EMPTY' is high indicating FIFO is empty, 'PSLVERR' should assert high to indicate a read error. Use 'PCLK' to check the assertion on the clock edge.
+Plan 123: PSLVERR: that upon the deassertion of the reset signal 'PRESETn', 'PSLVERR' should remain low for at least 5 clock cycles unless a valid error condition is triggered. Use 'PCLK' to verify the behavior after reset.
+Plan 124: PSLVERR: that if 'PREADY' is low when a transfer is attempted, 'PSLVERR' should assert high, indicating a transfer error. Use 'PCLK' to verify the signal assertion on the clock edge.
+Plan 125: PSLVERR: that when 'PSELx' is high and 'PENABLE' is toggled from low to high, 'PSLVERR' should remain low if no other error conditions are met, ensuring no unintended error assertion. Use 'PCLK' to verify the behavior on the clock edge.
+Plan 126: PSLVERR: that when an attempt is made to read from an address where RX_FIFO is empty, PSLVERR will be asserted high in the following cycle. Use the signals 'PADDR', 'PSELx', 'PENABLE', 'RX_EMPTY', and 'PSLVERR'.
+Plan 127: PSLVERR: that if a write operation is initiated with 'PWRITE' set high and 'PADDR' pointing to an invalid address, PSLVERR will be asserted in the next cycle. Use the signals 'PADDR', 'PWRITE', 'PSELx', 'PENABLE', and 'PSLVERR'.
+Plan 128: PSLVERR: that during a read operation, if 'PREADY' is low and 'PSELx' is high, PSLVERR will not assert. Use the signals 'PREADY', 'PSELx', 'PENABLE', and 'PSLVERR'.
+Plan 129: PSLVERR: that if 'PRESETn' is deasserted, PSLVERR will remain low for three consecutive clock cycles. Use the signals 'PRESETn', 'PCLK', and 'PSLVERR'.
+Plan 130: PSLVERR: that when a write operation is performed with 'PADDR' set to 0x0h and 'TX_EMPTY' is high, PSLVERR will assert in the next cycle. Use the signals 'PADDR', 'PWRITE', 'PSELx', 'PENABLE', 'TX_EMPTY', and 'PSLVERR'.
+
+Signal PWDATA:
+Plan 131: PWDATA: that when PWDATA is in the range of 0 to 100, PWRITE is high, PADDR is set to 0h, and PCLK occurs, PWDATA should be successfully written to the TX FIFO.
+Plan 132: PWDATA: that when PWDATA is set to any value, PWRITE is low, PADDR is set to 4h, and PCLK occurs, the RX FIFO is read, and PWDATA should not change unexpectedly.
+Plan 133: PWDATA: that if PWDATA is between 150 and 200 inclusive, after two clock cycles (PCLK) when PWRITE is high and PADDR is set to 8h, PWDATA remains within the same range to confirm logger configuration writing.
+Plan 134: PWDATA: that when PRESETn is deasserted, PWDATA should reset to a default value between 0 and 50 inclusive, within two clock cycles after the reset signal.
+Plan 135: PWDATA: that if PWDATA is set to 120, and PWRITE is high with PADDR at 0h, upon the next clock cycle (PCLK), the TX FIFO should contain the value 120, confirming correct write operation.
+Plan 136: PWDATA: that when PWDATA is set to 75, and PADDR is set to 4h with PWRITE low, the RX FIFO should be read correctly without altering the value of PWDATA on the next PCLK cycle.
+Plan 137: PWDATA: that when PCLK occurs after setting PWDATA to 200, with PWRITE high and PADDR set to 8h, the logger configuration should be updated accordingly, and PWDATA should remain constant.
+Plan 138: PWDATA: that if PWDATA is between 10 and 20 inclusive, three clock cycles after PRESETn is deasserted, PWDATA should remain within this range, ensuring stability post-reset.
+Plan 139: PWDATA: that when PWDATA is within the range of 50 to 100, and PWRITE is high with PADDR set to 0h, it should be written to the TX FIFO within two PCLK cycles, maintaining data integrity.
+Plan 140: PWDATA: that when PRESETn is asserted, PWDATA should reset to a value within the range of 1 to 10 inclusive, and should remain stable for the next three PCLK cycles.
+
+Signal PWRITE:
+Plan 141: PWRITE: that when PADDR is set to 8h and PWRITE is high, the logger configuration is successfully written, using the signals 'PADDR', 'PWRITE', and 'PCLK'.
+Plan 142: PWRITE: that when PWRITE is low and PADDR is set to 4h, the RX FIFO is read correctly, using the signals 'PADDR', 'PWRITE', 'PRDATA', and 'PCLK'.
+Plan 143: PWRITE: that when RD_ENA is assigned and PWRITE is used as an input, the signal flow path within the module 'apb' operates correctly, using the signals 'RD_ENA', 'PWRITE', and 'PCLK'.
+Plan 144: PWRITE: that the PWRITE signal is correctly driven high during a write operation, ensuring data on PWDATA is written properly, using the signals 'PWRITE', 'PWDATA', and 'PCLK'.
+Plan 145: PWRITE: that during a write operation with PWRITE high, the PREADY signal indicates readiness, ensuring no data loss, using the signals 'PWRITE', 'PREADY', and 'PCLK'.
+Plan 146: PWRITE: that when PADDR is set to 4h and pwrite is low, the RX FIFO should be read correctly. Use the signals 'PADDR', 'PWRITE', and 'READ_DATA_ON_RX'.
+Plan 147: PWRITE: that when PADDR is set to 8h and PWRITE is high, the logger configuration is written successfully. Use the signals 'PADDR', 'PWRITE', and 'WRITE_DATA_ON_TX'.
+Plan 148: PWRITE: that when RD_ENA is asserted, PWRITE is appropriately controlled as part of the APB module operation. Use the signals 'RD_ENA', 'PWRITE', and 'PSELx'.
+Plan 149: PWRITE: that the signal transitions correctly in synchronization with the clock signal PCLK during read and write operations. Use the signals 'PWRITE' and 'PCLK'.
+Plan 150: PWRITE: that if PRESETn is deasserted, PWRITE remains stable during the reset period and transitions correctly once the reset is released. Use the signals 'PRESETn' and 'PWRITE'.
+
+Signal RD_ENA:
+Plan 151: RD_ENA: that when RD_ENA is asserted, PSELx must also be asserted in the same clock cycle. Use the signals 'RD_ENA', 'PCLK', and 'PSELx'.
+Plan 152: RD_ENA: that RD_ENA is deasserted when RX_EMPTY is asserted, indicating that there is no data to read. Use the signals 'RD_ENA', 'RX_EMPTY', and 'PCLK'.
+Plan 153: RD_ENA: that after RD_ENA is asserted, READ_DATA_ON_RX should be valid within the next two clock cycles. Use the signals 'RD_ENA', 'READ_DATA_ON_RX', and 'PCLK'.
+Plan 154: RD_ENA: that RD_ENA is only asserted when PREADY is high and PSLVERR is low, indicating the module is ready and no errors are present. Use the signals 'RD_ENA', 'PREADY', 'PSLVERR', and 'PCLK'.
+Plan 155: RD_ENA: that the signal RD_ENA remains deasserted during reset, when PRESETn is low. Use the signals 'RD_ENA', 'PRESETn', and 'PCLK'.
+Plan 156: RD_ENA: that when RD_ENA is asserted, it indicates that the module is ready to receive more data, provided that RX_EMPTY is deasserted. Use the signals 'RD_ENA', 'RX_EMPTY', and 'PCLK'.
+Plan 157: RD_ENA: that if RD_ENA is active, the signal RX_EMPTY should remain deasserted for at least two clock cycles. Use the signals 'RD_ENA', 'RX_EMPTY', and 'PCLK'.
+Plan 158: RD_ENA: that RD_ENA becomes deasserted immediately when an error is indicated by PSLVERR being asserted. Use the signals 'RD_ENA', 'PSLVERR', and 'PCLK'.
+Plan 159: RD_ENA: that when RD_ENA is deasserted, the module should not accept any new data until RD_ENA is asserted again. Use the signals 'RD_ENA', 'READ_DATA_ON_RX', and 'PCLK'.
+Plan 160: RD_ENA: that RD_ENA is asserted one clock cycle after PSELx is asserted, indicating that the module is selected and ready to read data. Use the signals 'RD_ENA', 'PSELx', and 'PCLK'.
+
+Signal READ_DATA_ON_RX:
+Plan 161: READ_DATA_ON_RX: that when READ_DATA_ON_RX equals 128, PRDATA should reflect the value of READ_DATA_ON_RX when PADDR is 32'd4 on the next PCLK cycle.
+Plan 162: READ_DATA_ON_RX: that when the system is not in reset (PRESETn is deasserted), READ_DATA_ON_RX should continuously propagate its value to PRDATA when PADDR is 32'd4.
+Plan 163: READ_DATA_ON_RX: that if READ_DATA_ON_RX receives a high signal, PRDATA should output the same value immediately, given that PADDR is matched to 32'd4.
+Plan 164: READ_DATA_ON_RX: that if READ_DATA_ON_RX changes state while PADDR equals 32'd4, PRDATA should update in the next clock cycle to reflect the new READ_DATA_ON_RX value.
+Plan 165: READ_DATA_ON_RX: that when PRESETn is asserted, READ_DATA_ON_RX should not affect PRDATA, ensuring PRDATA maintains its last known state until PRESETn is deasserted.
+Plan 166: READ_DATA_ON_RX: that upon deassertion of PRESETn, READ_DATA_ON_RX should be monitored to ensure it correctly influences PRDATA based on the value of PADDR in subsequent PCLK cycles.
+Plan 167: READ_DATA_ON_RX: that during a read operation, if PSELx is active and PADDR is 32'd4, PRDATA should correctly output READ_DATA_ON_RX value in the following PCLK cycle.
+Plan 168: READ_DATA_ON_RX: that during continuous clock cycles, the READ_DATA_ON_RX signal should consistently influence PRDATA whenever PADDR equals 32'd4, assuming no reset or errors affect the operation.
+Plan 169: READ_DATA_ON_RX: that when READ_DATA_ON_RX is assigned to PRDATA, PRDATA must reflect the value of READ_DATA_ON_RX on the next clock edge, with the condition that PADDR is equal to 32'd4. Use the signals 'PCLK', 'PADDR', 'PRDATA', and 'READ_DATA_ON_RX'.
+Plan 170: READ_DATA_ON_RX: that if the signal READ_DATA_ON_RX changes its value, the assignment to PRDATA should also change on the subsequent clock cycle, provided PADDR remains at 32'd4. Use the signals 'PCLK', 'PADDR', 'PRDATA', and 'READ_DATA_ON_RX'.
+
+Signal RX_EMPTY:
+Plan 171: RX_EMPTY: that whenever RX_EMPTY is asserted, the signal INT_RX should also become asserted in the same clock cycle. Use 'PCLK', 'RX_EMPTY', and 'INT_RX'.
+Plan 172: RX_EMPTY: that RX_EMPTY remains deasserted when READ_DATA_ON_RX is active. Use 'PCLK', 'RX_EMPTY', and 'READ_DATA_ON_RX'.
+Plan 173: RX_EMPTY: that during a reset condition, RX_EMPTY is deasserted. Use the signals 'PRESETn', 'PCLK', and 'RX_EMPTY'.
+Plan 174: RX_EMPTY: that after the RX_EMPTY signal is asserted, it should become deasserted within the next three clock cycles. Use 'PCLK' and 'RX_EMPTY'.
+Plan 175: RX_EMPTY: that when RX_EMPTY is asserted, the signal RD_ENA should not be active in the same cycle. Use 'PCLK', 'RX_EMPTY', and 'RD_ENA'.
+Plan 176: RX_EMPTY: that when RX_EMPTY is asserted, the INT_RX signal will also be asserted on the same clock cycle. Use the signals 'RX_EMPTY', 'INT_RX', and 'PCLK'.
+Plan 177: RX_EMPTY: that if RX_EMPTY is deasserted, then the INT_RX signal should remain deasserted in the subsequent cycles. Use the signals 'RX_EMPTY', 'INT_RX', and 'PCLK'.
+Plan 178: RX_EMPTY: that when the reset signal 'PRESETn' is deasserted, RX_EMPTY will be deasserted within three clock cycles. Use the signals 'RX_EMPTY', 'PRESETn', and 'PCLK'.
+Plan 179: RX_EMPTY: that RX_EMPTY is asserted when there are no more data bytes to be read, as indicated by the signal READ_DATA_ON_RX. Use the signals 'RX_EMPTY', 'READ_DATA_ON_RX', and 'PCLK'.
+Plan 180: RX_EMPTY: that following the assertion of the reset signal 'PRESETn', RX_EMPTY should remain deasserted for at least five clock cycles. Use the signals 'RX_EMPTY', 'PRESETn', and 'PCLK'.
+
+Signal TX_EMPTY:
+Plan 181: TX_EMPTY: that when TX_EMPTY is asserted, the signal INT_TX is also asserted in the same clock cycle, using the signals 'TX_EMPTY' and 'INT_TX'.
+Plan 182: TX_EMPTY: that the signal TX_EMPTY, when asserted, causes the INT_TX signal to remain asserted for at least two consecutive clock cycles, using the signals 'TX_EMPTY', 'INT_TX', and 'PCLK'.
+Plan 183: TX_EMPTY: that after the signal TX_EMPTY is deasserted, the signal INT_TX is deasserted within the next clock cycle, using the signals 'TX_EMPTY', 'INT_TX', and 'PCLK'.
+Plan 184: TX_EMPTY: that when TX_EMPTY is asserted, the signal PSLVERR remains deasserted, using the signals 'TX_EMPTY' and 'PSLVERR'.
+Plan 185: TX_EMPTY: that if TX_EMPTY is asserted while PRESETn is low, TX_EMPTY must be deasserted within three clock cycles after PRESETn becomes high, using the signals 'TX_EMPTY', 'PRESETn', and 'PCLK'.
+Plan 186: TX_EMPTY: that upon assertion of TX_EMPTY, the signal INTERNAL_I2C_REGISTER_CONFIG does not change its value, using the signals 'TX_EMPTY' and 'INTERNAL_I2C_REGISTER_CONFIG'.
+Plan 187: TX_EMPTY: that during the assertion of TX_EMPTY, the signal INTERNAL_I2C_REGISTER_TIMEOUT remains unchanged, using the signals 'TX_EMPTY' and 'INTERNAL_I2C_REGISTER_TIMEOUT'.
+Plan 188: TX_EMPTY: that when TX_EMPTY is asserted, the signal RX_EMPTY remains deasserted, ensuring no simultaneous transmission and reception interruptions, using the signals 'TX_EMPTY' and 'RX_EMPTY'.
+Plan 189: TX_EMPTY: that if TX_EMPTY is asserted, the signal PREADY should remain high, indicating readiness for transmission, using the signals 'TX_EMPTY' and 'PREADY'.
+Plan 190: TX_EMPTY: that the assertion of TX_EMPTY occurs only when WR_ENA is high, ensuring that the transmission buffer is empty after a write operation, using the signals 'TX_EMPTY' and 'WR_ENA'.
+
+Signal WRITE_DATA_ON_TX:
+Plan 191: WRITE_DATA_ON_TX: that when PADDR equals 32'd0, WRITE_DATA_ON_TX should match the value of PWDATA on the following clock cycle. Use the signals 'PADDR', 'PCLK', and 'PWDATA'.
+Plan 192: WRITE_DATA_ON_TX: that if PADDR is not equal to 32'd0, WRITE_DATA_ON_TX should still reflect the current value of PWDATA in the next cycle. Use the signals 'PADDR', 'PCLK', and 'PWDATA'.
+Plan 193: WRITE_DATA_ON_TX: that when PRESETn is deasserted, WRITE_DATA_ON_TX should not change from its previous value until PRESETn is asserted again. Use the signals 'PRESETn', 'PCLK', and 'WRITE_DATA_ON_TX'.
+Plan 194: WRITE_DATA_ON_TX: that WRITE_DATA_ON_TX reflects the data from PWDATA within two clock cycles after PADDR is set to 32'd0. Use the signals 'PADDR', 'PCLK', and 'PWDATA'.
+Plan 195: WRITE_DATA_ON_TX: that in the absence of a reset signal, WRITE_DATA_ON_TX should not exceed the current range of PWDATA as defined by the current configuration. Use the signals 'PCLK', 'PRESETn', and 'PWDATA'.
+Plan 196: WRITE_DATA_ON_TX: that when PADDR equals 32'd0, WRITE_DATA_ON_TX is assigned the current value of PWDATA, and this assignment is verified on the rising edge of PCLK.
+Plan 197: WRITE_DATA_ON_TX: that the value assigned to WRITE_DATA_ON_TX matches PWDATA when PADDR is equal to 32'd0, ensuring WRITE_DATA_ON_TX is updated correctly every clock cycle.
+Plan 198: WRITE_DATA_ON_TX: that when PADDR does not equal 32'd0, the value of WRITE_DATA_ON_TX remains unchanged, using PCLK to verify the stability of WRITE_DATA_ON_TX.
+Plan 199: WRITE_DATA_ON_TX: that when WRITE_DATA_ON_TX is assigned a value, the signal transitions occur within one clock cycle of PCLK to ensure timely data writing.
+Plan 200: WRITE_DATA_ON_TX: that WRITE_DATA_ON_TX remains stable during reset, confirmed by checking that no unintentional assignments occur when PRESETn is deasserted.
+
+Signal WR_ENA:
+Plan 201: WR_ENA: that when PWRITE is asserted and PENABLE is high with PADDR equal to 32'd0 and PSELx is active, WR_ENA is set to 1'b1 in the same cycle. Use the signals 'PWRITE', 'PENABLE', 'PADDR', 'PSELx', and 'WR_ENA'.
+Plan 202: WR_ENA: that if PWRITE is not asserted or PENABLE is low, then WR_ENA must remain 1'b0. Use the signals 'PWRITE', 'PENABLE', and 'WR_ENA'.
+Plan 203: WR_ENA: that when PADDR is not equal to 32'd0, WR_ENA remains 1'b0 regardless of the state of PWRITE, PENABLE, and PSELx. Use the signals 'PADDR', 'WR_ENA', 'PWRITE', 'PENABLE', and 'PSELx'.
+Plan 204: WR_ENA: that when PSELx is deasserted, WR_ENA should be 1'b0 regardless of the states of PWRITE, PENABLE, and PADDR. Use the signals 'PSELx', 'WR_ENA', 'PWRITE', 'PENABLE', and 'PADDR'.
+Plan 205: WR_ENA: that when PWRITE is 1'b1, PENABLE is 1'b1, PADDR is 32'd0, and PSELx is 1'b1, WR_ENA transitions from 1'b0 to 1'b1 on the next clock edge. Use the signals 'PWRITE', 'PENABLE', 'PADDR', 'PSELx', 'WR_ENA', and 'PCLK'.
+Plan 206: WR_ENA: that when PWRITE is 1, PENABLE is 1, PADDR is 0, and PSELx is 1 in a given cycle, WR_ENA will be asserted (1) in the same cycle.
+Plan 207: WR_ENA: that if PWRITE is 0 or PENABLE is 0 or PADDR is not 0 or PSELx is 0 in a given cycle, WR_ENA will not be asserted (0) in the same cycle.
+Plan 208: WR_ENA: that when PWRITE is 1, PENABLE is 1, PADDR is 0, and PSELx is 1, WR_ENA transitions from 0 to 1 at the rising edge of the next PCLK cycle.
+Plan 209: WR_ENA: that WR_ENA will remain 0 when PRESETn is deasserted, regardless of the values of PWRITE, PENABLE, PADDR, and PSELx.
+Plan 210: WR_ENA: that WR_ENA is asserted only when all conditions (PWRITE is 1, PENABLE is 1, PADDR is 0, PSELx is 1) are met simultaneously, and will deassert if any condition changes in the next cycle.
+

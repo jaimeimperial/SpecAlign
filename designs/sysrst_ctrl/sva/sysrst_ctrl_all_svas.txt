@@ -1,0 +1,31 @@
+`ASSERT(BatOEnIsOne_A, cio_bat_disable_en_o === 1'b1)  // module=sysrst_ctrl
+`ASSERT(ECRSTOEnIsOne_A, cio_ec_rst_l_en_o === 1'b1)  // module=sysrst_ctrl
+`ASSERT(PwrbOEnIsOne_A, cio_pwrb_out_en_o === 1'b1)  // module=sysrst_ctrl
+`ASSERT(Key0OEnIsOne_A, cio_key0_out_en_o === 1'b1)  // module=sysrst_ctrl
+`ASSERT(Key1OEnIsOne_A, cio_key1_out_en_o === 1'b1)  // module=sysrst_ctrl
+`ASSERT(Key2OEnIsOne_A, cio_key2_out_en_o === 1'b1)  // module=sysrst_ctrl
+`ASSERT(Z3WakeupOEnIsOne_A, cio_z3_wakeup_en_o === 1'b1)  // module=sysrst_ctrl
+`ASSERT(FlashWpOEnIsOne_A, cio_flash_wp_l_en_o === 1'b1)  // module=sysrst_ctrl
+`ASSERT(DisabledIdleSt_A, !cfg_enable_i |=> state_q == IdleSt)  // module=sysrst_ctrl_detect
+`ASSERT(DisabledNoDetection_A, !cfg_enable_i |-> !event_detected_o && !event_detected_pulse_o)  // module=sysrst_ctrl_detect
+`ASSERT(LowLevelEvent_A, !trigger_i === trigger_active)  // module=sysrst_ctrl_detect guard=(EventType == LowLevel) || (EventType == EdgeToLow)
+`ASSERT(HighLevelEvent_A, trigger_i === trigger_active)  // module=sysrst_ctrl_detect guard=!((EventType == LowLevel) || (EventType == EdgeToLow))
+`ASSERT(LowLevelEvent_A, !trigger_i === trigger_event)  // module=sysrst_ctrl_detect guard=EventType == LowLevel
+`ASSERT(HighLevelEvent_A, trigger_i === trigger_event)  // module=sysrst_ctrl_detect guard=EventType == HighLevel
+`ASSERT(EdgeToLowEvent_A, !trigger_i && $past(trigger_i) |-> trigger_event)  // module=sysrst_ctrl_detect guard=EventType == EdgeToLow
+`ASSERT(EdgeToHighEvent_A, trigger_i && !$past(trigger_i) |-> trigger_event)  // module=sysrst_ctrl_detect guard=EventType == EdgeToHigh
+`ASSERT(EnterDebounceSt_A, state_q == IdleSt && cfg_enable_i && trigger_event |=> state_q == DebounceSt)  // module=sysrst_ctrl_detect guard=EventType == EdgeToLow
+`ASSERT(EnterDetectSt_A, state_q == DebounceSt && cnt_q >= cfg_debounce_timer_i && trigger_active && cfg_enable_i |=> state_q == DetectSt)  // module=sysrst_ctrl_detect guard=EventType == EdgeToLow
+`ASSERT(DetectStDropOut_A, state_q == DetectSt && !trigger_active && cfg_enable_i |=> state_q == IdleSt)  // module=sysrst_ctrl_detect guard=EventType == EdgeToLow
+`ASSERT(EnterStableSt_A, state_q == DetectSt && cnt_q >= cfg_detect_timer_i && trigger_active && cfg_enable_i |=> state_q == StableSt)  // module=sysrst_ctrl_detect guard=EventType == EdgeToLow
+`ASSERT(StayInStableSt, state_q == StableSt && trigger_active && cfg_enable_i |=> state_q == StableSt)  // module=sysrst_ctrl_detect guard=EventType == EdgeToLow
+`ASSERT(StableStDropOut_A, state_q == StableSt && cfg_enable_i && !trigger_active |=> state_q == StableSt)  // module=sysrst_ctrl_detect guard=Sticky
+`ASSERT(StableStDropOut_A, state_q == StableSt && cfg_enable_i && !trigger_active |=> state_q == IdleSt)  // module=sysrst_ctrl_detect guard=!(Sticky)
+`ASSERT(DetectedOut_A, state_q == StableSt && trigger_active && cfg_enable_i || state_q == DetectSt && cnt_q >= cfg_detect_timer_i && trigger_active && cfg_enable_i |-> event_detected_o)  // module=sysrst_ctrl_detect guard=EventType == EdgeToLow
+`ASSERT(DetectedPulseOut_A, state_q == DetectSt && cnt_q >= cfg_detect_timer_i && trigger_active && cfg_enable_i |-> event_detected_pulse_o)  // module=sysrst_ctrl_detect guard=EventType == EdgeToLow
+`ASSERT(PulseIsPulse_A, event_detected_pulse_o |=> !event_detected_pulse_o)  // module=sysrst_ctrl_detect guard=EventType == EdgeToLow
+`ASSERT(CntNoWrap_A, !cnt_clr |=> cnt_q >= $past(cnt_q))  // module=sysrst_ctrl_detect guard=EventType == EdgeToLow
+`ASSERT(CntClr_A, cnt_clr |=> cnt_q == '0)  // module=sysrst_ctrl_detect guard=EventType == EdgeToLow
+`ASSERT(CntIncr_A, cnt_en && !cnt_clr |=> cnt_q == $past(cnt_q) + 1)  // module=sysrst_ctrl_detect guard=EventType == EdgeToLow
+`ASSERT(reAfterRv, $rose(reg_re || reg_we) |=> tl_o_pre.d_valid, clk_i, !rst_ni)  // module=sysrst_ctrl_reg_top
+`ASSERT(en2addrHit, (reg_we || reg_re) |-> $onehot0(addr_hit), clk_i, !rst_ni)  // module=sysrst_ctrl_reg_top

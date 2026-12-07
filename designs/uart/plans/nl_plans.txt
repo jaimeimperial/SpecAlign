@@ -1,0 +1,132 @@
+Signal clock:
+Plan 1: clock: that when the clock signal is active, the ser_out signal will toggle its value within the next clock cycle, ensuring data transmission is occurring.
+Plan 2: clock: that during the active period of the clock, if int_read is asserted, the int_rd_data is read correctly on the next clock cycle.
+Plan 3: clock: that after the reset signal becomes deasserted, the ser_in input data is captured correctly in the subsequent clock cycle.
+Plan 4: clock: that when the clock signal is high, the int_write signal only remains active for a single clock cycle, ensuring a single write operation per address.
+Plan 5: clock: that after the clock signal's rising edge, if int_req is asserted, the int_gnt signal is asserted within two clock cycles, confirming successful request and grant handshake.
+Plan 6: clock: that following the deassertion of reset, the int_address bus reflects the correct address within two clock cycles, ensuring proper addressing for data operations.
+Plan 7: clock: that when the clock signal transitions from low to high, the ser_out signal reflects the correct UART transmission data, based on the tx_data input.
+Plan 8: clock: that after a reset event, the system resumes operation with the correct int_wr_data being outputted within the next three clock cycles, verifying data stability post-reset.
+Plan 9: clock: that when the reset signal is deasserted, the clock signal ensures that the int_write signal remains active for only a single clock cycle when writing to an address.
+Plan 10: clock: that following the assertion of reset, the int_read signal is active for a single clock cycle during the clock signal's positive edge to initiate a read operation.
+
+Signal int_address:
+Plan 11: int_address: that when reset is asserted, int_address will be set to 0 on the next clock cycle, using the signals 'clock' and 'reset'.
+Plan 12: int_address: that when main_sm is equal to `MAIN_ADDR`, new_rx_data is true, and data_in_hex_range is false, int_address will be assigned the value of addr_param[AW-1:0] on the subsequent clock edge, using the signals 'clock' and 'int_address'.
+Plan 13: int_address: that when main_sm is equal to `MAIN_BIN_LEN` and new_rx_data is true, int_address will be updated to addr_param[AW-1:0] upon the next clock cycle, using the signals 'clock' and 'int_address'.
+Plan 14: int_address: that if reset is deasserted, the value of int_address should not change unless main_sm is set to `MAIN_ADDR` or `MAIN_BIN_LEN` with new_rx_data being true, using the signals 'clock' and 'int_address'.
+Plan 15: int_address: that after the reset signal is deasserted, four clock cycles later, int_address should hold the value assigned from addr_param[AW-1:0] when new_rx_data is true and main_sm is either `MAIN_ADDR` or `MAIN_BIN_LEN`, using the signals 'clock', 'reset', and 'int_address'.
+Plan 16: int_address: that when reset is asserted, int_address is set to 0 on the next rising edge of clock.
+Plan 17: int_address: that when reset is deasserted and main_sm is `MAIN_ADDR`, if new_rx_data is true and data_in_hex_range is false, int_address is updated to the value of addr_param[AW-1:0] on the next rising edge of clock.
+Plan 18: int_address: that when reset is deasserted and main_sm is `MAIN_BIN_LEN`, if new_rx_data is true, int_address is updated to the value of addr_param[AW-1:0] on the next rising edge of clock.
+Plan 19: int_address: that following reset deassertion, if neither (main_sm == `MAIN_ADDR` && new_rx_data && !data_in_hex_range) nor (main_sm == `MAIN_BIN_LEN` && new_rx_data) conditions are satisfied, int_address retains its previous value on the next rising edge of clock.
+Plan 20: int_address: that when reset is asserted, int_address becomes 0 and remains 0 regardless of any other conditions until reset is deasserted.
+
+Signal int_gnt:
+Plan 21: int_gnt: that when int_gnt is asserted, the int_req signal is deasserted in the next cycle, indicating that the bus request has been released.
+Plan 22: int_gnt: that if int_gnt is deasserted, the int_wr_data signal remains stable, ensuring no unintended write operations occur.
+Plan 23: int_gnt: that when int_gnt is asserted, the int_address remains unchanged during the bus access period to ensure data consistency.
+Plan 24: int_gnt: that if int_gnt is asserted while reset is deasserted, the int_read signal becomes active within the next two clock cycles, indicating the start of a read operation.
+Plan 25: int_gnt: that int_gnt is only asserted when int_req has been active for at least two consecutive clock cycles, ensuring a valid request condition before granting access.
+Plan 26: int_gnt: that when int_gnt is asserted, the int_req signal will be deasserted in the next cycle, indicating the bus request has been granted and handled. Use the signals 'clock' and 'int_req'.
+Plan 27: int_gnt: that if int_gnt remains asserted over two consecutive clock cycles, int_read will be asserted in the subsequent cycle to start a read operation. Use the signals 'clock', 'int_gnt', and 'int_read'.
+Plan 28: int_gnt: that when int_gnt is deasserted, the int_write signal will remain deasserted in the next cycle to prevent any write operations during the bus grant deassertion. Use the signals 'clock', 'int_gnt', and 'int_write'.
+Plan 29: int_gnt: that when the reset signal is asserted, int_gnt will be deasserted immediately and will remain deasserted until the reset signal is deasserted. Use the signals 'reset', 'clock', and 'int_gnt'.
+Plan 30: int_gnt: that when int_gnt is asserted during a clock cycle, the int_wr_data will be ready for transmission in the following cycle, ensuring data is available for writing. Use the signals 'clock', 'int_gnt', and 'int_wr_data'.
+
+Signal int_rd_data:
+Plan 31: int_rd_data: that when int_rd_data is within the range of 0 to 127, in the next cycle int_rd_data will remain within the range of 0 to 127. Use the signals 'clock' for the clock edge and 'reset' to ensure the system is not in reset.
+Plan 32: int_rd_data: that int_rd_data will be zero when reset is asserted, ensuring no data is being read during the reset state. Use the signals 'reset' and 'clock'.
+Plan 33: int_rd_data: that if int_rd_data has a value between 50 and 100 inclusive, then in the subsequent cycle, int_rd_data must continue to be within the range of 50 to 100 inclusive. Use the signals 'clock', 'reset', and 'int_rd_data'.
+Plan 34: int_rd_data: that the int_rd_data signal has a value between 10 and 200, inclusive, 3 clock cycles after the reset signal becomes deasserted. Use the signals 'reset', 'clock', and 'int_rd_data'.
+Plan 35: int_rd_data: that the int_rd_data signal is within the range 0 to 255 inclusive, starting from five clock cycles after the reset signal becomes deasserted. Use the signals 'reset', 'clock', and 'int_rd_data'.
+Plan 36: int_rd_data: that the data signal 'int_rd_data' is within the range 0 to 255 inclusive, starting from two clock cycles after the reset signal 'reset' becomes deasserted.
+Plan 37: int_rd_data: that when 'int_rd_data' is within the range of 100 to 200, in the next cycle 'int_rd_data' will remain within the range of 80 to 200.
+Plan 38: int_rd_data: that the signal 'int_rd_data' maintains a stable value during the deassertion of 'reset' and remains unchanged in the subsequent clock cycle.
+Plan 39: int_rd_data: that when 'int_read' is high, 'int_rd_data' will capture the expected data value within three clock cycles.
+Plan 40: int_rd_data: that following an 'int_req' signal being asserted, 'int_rd_data' is updated within five clock cycles provided 'int_gnt' is also asserted.
+
+Signal int_read:
+Plan 41: int_read: that when int_read is asserted high for a single clock cycle, int_rd_data should be sampled in the next clock cycle.
+Plan 42: int_read: that int_read is only asserted after int_req is asserted and int_gnt is granted.
+Plan 43: int_read: that int_read remains low when int_gnt is not asserted, even if int_req is high.
+Plan 44: int_read: that int_read is asserted for only one clock cycle per read operation, regardless of the state of other signals.
+Plan 45: int_read: that during the reset condition, int_read remains low and there are no read operations initiated.
+Plan 46: int_read: that int_read is not asserted in consecutive clock cycles without an intervening bus grant (int_gnt).
+Plan 47: int_read: that if int_address is set to a specific value and int_req is high, int_read is asserted in the next clock cycle after int_gnt is granted.
+Plan 48: int_read: that when int_read is asserted high for one clock cycle, the int_rd_data should be sampled on the next clock cycle.
+Plan 49: int_read: that if int_gnt is high, the int_read signal will be asserted high for a single clock cycle to initiate a read operation.
+Plan 50: int_read: that during an active int_read cycle, the int_address will be valid and should not change until the read operation is complete.
+
+Signal int_req:
+Plan 51: int_req: that when int_req is asserted, the int_gnt signal should be asserted within the next 2 clock cycles, provided reset is not active.
+Plan 52: int_req: that if int_req is deasserted, int_gnt must remain deasserted in the same cycle, regardless of other signal changes, with the clock as the reference.
+Plan 53: int_req: that following the deassertion of reset, int_req should not be asserted until at least 3 clock cycles have passed, ensuring proper initialization.
+Plan 54: int_req: that when int_req is asserted and int_gnt is deasserted, int_req should remain asserted until int_gnt is asserted, checked on each clock cycle.
+Plan 55: int_req: that int_req is only asserted when there is a valid int_address, int_wr_data, and int_write or int_rd_data and int_read combination, monitored on every clock cycle.
+Plan 56: int_req: that if int_req is asserted during any clock cycle, the int_write or int_read should be active in the subsequent cycle, ensuring request validity.
+Plan 57: int_req: that when reset is asserted, int_req must be deasserted immediately and should remain deasserted until reset is deasserted and certain conditions are met.
+Plan 58: int_req: that int_req remains stable (either asserted or deasserted) throughout the duration of int_gnt being asserted, verified on each clock edge.
+Plan 59: int_req: that after receiving an int_gnt signal, int_req should be deasserted within 2 clock cycles, provided no new request conditions are met.
+Plan 60: int_req: that when int_req transitions from deasserted to asserted, the int_write or int_read should immediately be prepared to handle data within the next cycle.
+
+Signal int_wr_data:
+Plan 61: int_wr_data: that when int_wr_data is assigned a value within the range of 50 to 100, in the subsequent cycle, int_wr_data will remain within the range of 50 to 150, inclusive.
+Plan 62: int_wr_data: that if the reset signal is active, int_wr_data will be reset to 0 on the next rising edge of the clock.
+Plan 63: int_wr_data: that when a write operation is initiated (int_write is high) and a valid new data is received, int_wr_data will be updated with the new data value on the next clock cycle.
+Plan 64: int_wr_data: that after the reset signal is deasserted, int_wr_data will be within the valid range of 0 to 255 within three clock cycles.
+Plan 65: int_wr_data: that when a binary write operation is detected, int_wr_data will be assigned the value of 200 or greater within two clock cycles after the clock edge.
+Plan 66: int_wr_data: that during a write request (write_req is high), int_wr_data will not exceed the value of 255 to ensure it is within the acceptable range for byte data.
+Plan 67: int_wr_data: that when int_wr_data is assigned a value from data_param during a write operation, it retains this value for at least one clock cycle when the write_req signal is 1. Use 'clock' for the clock edge and 'int_wr_data' for the data being checked.
+Plan 68: int_wr_data: that if int_wr_data receives a value from rx_data during a binary write operation, it matches the expected data within the range of valid binary values in the subsequent cycle. Use 'clock' for the clock edge and 'int_wr_data' for the data verification.
+Plan 69: int_wr_data: that int_wr_data is reset to 0 when the reset signal is activated, and remains 0 for at least two clock cycles after reset is deasserted. Use 'reset' and 'clock' for monitoring reset behavior and timing.
+Plan 70: int_wr_data: that when int_wr_data is assigned a non-zero value, it remains stable and non-zero until the next reset cycle, ensuring data integrity. Use 'clock' to verify data stability and 'reset' for reset state verification.
+
+Signal int_write:
+Plan 71: int_write: that when the reset signal is asserted, int_write should be set to 0 in the subsequent cycle regardless of other conditions. Use the signals 'reset', 'clock', and 'int_write'.
+Plan 72: int_write: that if int_gnt is high and write_req is high in one clock cycle, the int_write will be set to 1 in the next cycle. Use the signals 'int_gnt', 'write_req', 'clock', and 'int_write'.
+Plan 73: int_write: that when int_write is set to 1, in the next cycle, write_req should be cleared to 0. Use the signals 'int_write', 'write_req', and 'clock'.
+Plan 74: int_write: that if the system is not in reset and int_gnt is not asserted, int_write should remain 0 irrespective of the write_req signal. Use the signals 'reset', 'int_gnt', 'write_req', 'int_write', and 'clock'.
+Plan 75: int_write: that if bin_write_op is active and main_sm is in the `MAIN_BIN_DATA` state with new_rx_data present, the write_req should be asserted in the same cycle and int_write should be set to 1 in the subsequent cycle. Use the signals 'bin_write_op', 'main_sm', 'new_rx_data', 'write_req', 'int_write', and 'clock'.
+Plan 76: int_write: that when the reset signal is active, int_write remains at 1'b0 regardless of other conditions.
+Plan 77: int_write: that if int_gnt is high and write_req is high on a clock edge, int_write is set to 1'b1 in the next cycle, and write_req is cleared to 1'b0.
+Plan 78: int_write: that in the absence of an active int_gnt or write_req, int_write is reset to 1'b0 in the subsequent cycle.
+Plan 79: int_write: that int_write is set to 1'b1 immediately after both int_gnt and write_req are high during a clock cycle.
+Plan 80: int_write: that when the system is not in reset, and int_gnt is high while write_req is low, int_write remains at 1'b0 in the next cycle.
+
+Signal reset:
+Plan 81: reset: that when the reset signal is asserted, the ser_out signal is immediately set to a low logic level in the next clock cycle.
+Plan 82: reset: that when the reset signal is deasserted, the ser_in signal will start accepting data within three clock cycles following the reset.
+Plan 83: reset: that if the reset signal is asserted, the int_address signal will reset to its default value in the subsequent clock cycle.
+Plan 84: reset: that when the reset signal is deasserted, the int_gnt signal should remain stable and not change state for at least two clock cycles.
+Plan 85: reset: that the int_rd_data signal outputs zero within one clock cycle after the reset signal is asserted.
+Plan 86: reset: that upon deassertion of the reset signal, the int_read signal becomes active within three clock cycles.
+Plan 87: reset: that when the reset signal is asserted, the int_req signal will be inactive in the following clock cycle.
+Plan 88: reset: that when the reset signal is deasserted, the int_wr_data signal will hold its value for the next two clock cycles.
+Plan 89: reset: that the int_write signal remains inactive during the entire duration when the reset signal is asserted.
+Plan 90: reset: that the ser_out signal begins data transmission within two clock cycles after the reset signal is deasserted.
+
+Signal ser_in:
+Plan 91: ser_in: that when ser_in is high, the signal int_gnt will be asserted within the next two clock cycles, using the 'clock' signal for synchronization.
+Plan 92: ser_in: that if ser_in transitions from low to high while reset is deasserted, the int_read signal will be asserted in the following clock cycle, using 'clock' and 'reset' signals.
+Plan 93: ser_in: that when ser_in is low for three consecutive clock cycles, the int_req signal will be deasserted, using the 'clock' signal for timing.
+Plan 94: ser_in: that if ser_in is continuously high for four clock cycles, the int_wr_data will be updated to a non-zero value, using 'clock' for timing.
+Plan 95: ser_in: that when ser_in is high and int_address is within a specific range, the int_rd_data will hold a stable value for the next two clock cycles, using 'clock' for synchronization.
+Plan 96: ser_in: that when ser_in receives a high signal, the rx_data should reflect the corresponding byte within 4 clock cycles, provided reset is not asserted.
+Plan 97: ser_in: that during the assertion of reset, any changes in ser_in will not affect the rx_data output immediately.
+Plan 98: ser_in: that when ser_in remains stable for two consecutive clock cycles, the transition of rx_data should occur only when ce_16 is active.
+Plan 99: ser_in: that if ser_in toggles rapidly (within one clock cycle), the module uart_rx should not register multiple changes in rx_data, ensuring data integrity.
+Plan 100: ser_in: that the serialization of data through ser_in should align with the clock signal, ensuring that each bit is sampled on the rising edge of the clock.
+
+Signal ser_out:
+Plan 101: ser_out: that when reset is asserted, ser_out is set to 1'b1 immediately, regardless of other conditions.
+Plan 102: ser_out: that if reset is deasserted and tx_busy is true, ser_out outputs the least significant bit of data_buf in the subsequent clock cycle.
+Plan 103: ser_out: that when tx_busy is false and reset is deasserted, ser_out remains at 1'b1 in the subsequent clock cycle.
+Plan 104: ser_out: that after reset is deasserted, ser_out transitions from 1'b1 to the value of data_buf[0] if tx_busy becomes true on the next clock cycle.
+Plan 105: ser_out: that if tx_busy toggles from true to false while reset is deasserted, ser_out should revert to 1'b1 in the subsequent clock cycle.
+Plan 106: ser_out: that when reset is asserted, ser_out is set to 1'b1 on the next clock cycle.
+Plan 107: ser_out: that when tx_busy is active, ser_out outputs the least significant bit of data_buf[0] on the next clock cycle.
+Plan 108: ser_out: that when tx_busy is not active and reset is deasserted, ser_out remains at 1'b1 on the next clock cycle.
+Plan 109: ser_out: that ser_out transitions to 1'b1 immediately after reset is deasserted, unless tx_busy is active.
+Plan 110: ser_out: that during reset, ser_out consistently outputs 1'b1 regardless of the state of other signals.
+

@@ -1,0 +1,10 @@
+openai==2.8.1
+python-dotenv==1.2.1
+# PROVIDER="anthropic". anthropic 1.x uses httpx2, which decodes Brotli
+# responses with Decompressor.process(..., output_buffer_limit=...); Brotli
+# before 1.2.0 (e.g. the 1.0.9 bundled with Anaconda) rejects that keyword and
+# every request fails with a misleading "Connection error".
+anthropic==1.5.0
+Brotli>=1.2.0
+matplotlib
+PyPDF2

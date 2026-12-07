@@ -1,0 +1,29 @@
+`ASSERT(AesCiphOpValid, cfg_valid_i |-> op_i inside { CIPH_FWD, CIPH_INV })  // module=aes_key_expand
+`ASSERT(AesKeyLenValid, cfg_valid_i |-> key_len_i inside { AES_128, AES_192, AES_256 })  // module=aes_key_expand
+`ASSERT(AesCipherControlStateValid, !alert_o |-> aes_cipher_ctrl_cs inside { CIPHER_CTRL_IDLE, CIPHER_CTRL_INIT, CIPHER_CTRL_ROUND, CIPHER_CTRL_FINISH, CIPHER_CTRL_PRNG_RESEED, CIPHER_CTRL_CLEAR_S, CIPHER_CTRL_CLEAR_KD })  // module=aes_cipher_control_fsm
+`ASSERT(AesSecCmDataRegKeySca, (state_we == SP2V_HIGH) && ((key_len_i == AES_128 && u_aes_cipher_control.rnd_ctr == 4'd10) || (key_len_i == AES_192 && u_aes_cipher_control.rnd_ctr == 4'd12) || (key_len_i == AES_256 && u_aes_cipher_control.rnd_ctr == 4'd14)) |=> (state_q != $past(add_round_key_out)) || (state_q == $past(state_init_i)) || $past(prd_clearing_equals_output) || alert_o)  // module=aes_cipher_core
+`ASSERT(AesSecCmKeyMaskingPrdSubBytes, sub_bytes_en == SP2V_HIGH && ($past(sub_bytes_en) == SP2V_LOW || ($past(sub_bytes_out_req) == SP2V_HIGH && $past(sub_bytes_out_ack) == SP2V_HIGH)) |=> $past(prd_sub_bytes_q) != $past(prd_sub_bytes_q, NumCyclesPerRound + 1) || SecAllowForcingMasks && force_masks_i)  // module=aes_cipher_core guard=SecMasking
+`ASSERT(AesSecCmKeyMaskingInitialPrngUpdateSubBytes, sub_bytes_en == SP2V_HIGH && $past(sub_bytes_en) == SP2V_LOW |=> (key_len_i == AES_256 && $past(prd_masking) != $past(prd_masking, 3)) || ((key_len_i == AES_128 || key_len_i == AES_192) && $past(prd_masking) != $past(prd_masking, NumCyclesPerRound + 2)) || (SecAllowForcingMasks && force_masks_i))  // module=aes_cipher_core guard=SecMasking
+`ASSERT(AesSecCmKeyMaskingInitialPrngUpdateKeyExpand, key_expand_en == SP2V_HIGH && $past(key_expand_en) == SP2V_LOW |=> (key_len_i == AES_256 && $past(prd_masking) != $past(prd_masking, 3)) || ((key_len_i == AES_128 || key_len_i == AES_192) && $past(prd_masking) != $past(prd_masking, 2)) || (SecAllowForcingMasks && force_masks_i) || dec_key_gen_o == SP2V_HIGH)  // module=aes_cipher_core guard=SecMasking
+`ASSERT(AesSecCmKeyMaskingStateShare, state_we == SP2V_HIGH && (crypt_i == SP2V_HIGH || crypt_o == SP2V_HIGH) |=> state_q[s] != $past(state_q[s], NumCyclesPerRound) || $past(state_q[s], NumCyclesPerRound) != $past(state_q[s], 2*NumCyclesPerRound) || (SecAllowForcingMasks && force_masks_i) || dec_key_gen_o == SP2V_HIGH)  // module=aes_cipher_core guard=SecMasking
+`ASSERT(AesSecCmKeyMaskingOutputShare, (out_valid_o == SP2V_HIGH && $past(out_valid_o) == SP2V_LOW) && (crypt_o == SP2V_HIGH) |=> $past(state_o[s]) != $past(state_q[s], NumCyclesPerRound) || $past(state_q[s], NumCyclesPerRound) != $past(state_q[s], 2*NumCyclesPerRound) || (SecAllowForcingMasks && force_masks_i) || dec_key_gen_o == SP2V_HIGH)  // module=aes_cipher_core guard=SecMasking
+`ASSERT(AesMskgPrdExtraction, prd_masking == unused_prd_masking)  // module=aes_cipher_core
+`ASSERT(AesModeValid, !ctrl_err_storage_i |-> mode_i inside { AES_ECB, AES_CBC, AES_CFB, AES_OFB, AES_CTR, AES_GCM, AES_NONE })  // module=aes_control_fsm
+`ASSERT(AesOpValid, !ctrl_err_storage_i |-> op_i inside { AES_ENC, AES_DEC })  // module=aes_control_fsm
+`ASSERT(AesCiphOpValid, !cipher_op_err |-> cipher_op_i inside { CIPH_FWD, CIPH_INV })  // module=aes_control_fsm
+`ASSERT(AesControlStateValid, !alert_o |-> aes_ctrl_cs inside { CTRL_IDLE, CTRL_LOAD, CTRL_GHASH_READY, CTRL_PRNG_RESEED, CTRL_FINISH, CTRL_CLEAR_I, CTRL_CLEAR_CO })  // module=aes_control_fsm
+`ASSERT(AesModeValid, !ctrl_err_storage |-> aes_mode_q inside { AES_ECB, AES_CBC, AES_CFB, AES_OFB, AES_CTR, AES_GCM, AES_NONE })  // module=aes_core
+`ASSERT(AesOpValid, !ctrl_err_storage |-> aes_op_q inside { AES_ENC, AES_DEC })  // module=aes_core
+`ASSERT(AesSecCmDataRegLocalEscDataOut, $changed(data_out_q) && alert_fatal_o && ($past(cipher_crypt, 2) == SP2V_HIGH || $past(cipher_crypt_busy, 2) == SP2V_HIGH) |=> ($past(data_out_q) != $past(state_done_transposed, 2)) && ($past(data_out_q) != $past(state_done_transposed, 2) ^ $past(iv_q, 2)) && ($past(data_out_q) != $past(state_done_transposed, 2) ^ $past(data_in_prev_q, 2)))  // module=aes_core
+`ASSERT(AesSecCmDataRegLocalEscIv, $changed(iv_q) && alert_fatal_o && ($past(cipher_crypt, 2) == SP2V_HIGH || $past(cipher_crypt_busy, 2) == SP2V_HIGH) |=> ($past(iv_q) != $past(state_done_transposed, 2)) && ($past(iv_q) != $past(state_done_transposed, 2) ^ $past(iv_q, 2)) && ($past(iv_q) != $past(state_done_transposed, 2) ^ $past(data_in_prev_q, 2)))  // module=aes_core
+`ASSERT(AesCtrStateValid, !alert_o |-> aes_ctr_cs inside { CTR_IDLE, CTR_INCR })  // module=aes_ctr_fsm
+`ASSERT(AesSecCmKeyMaskingGhashHskNonZero, hsk_vld_after_rst_q && gf_mult_req[s] |-> |hash_subkey_q[s])  // module=aes_ghash
+`ASSERT(AesSecCmKeyMaskingGhashInitialStateNonZero, s_vld_after_rst_q && (aes_ghash_cs == GHASH_MASKED_INIT) |-> |ghash_state_q[s])  // module=aes_ghash
+`ASSERT(AesSecCmKeyMaskingGhashCorrNonZero, aes_ghash_cs == GHASH_MASKED_ADD_CORR |-> |corr_q[s])  // module=aes_ghash
+`ASSERT(AesSecCmKeyMaskingGhashS1NonZero, (aes_ghash_cs == GHASH_MASKED_ADD_CORR && first_block_q) || (aes_ghash_cs == GHASH_OUT) |-> |s_q)  // module=aes_ghash
+`ASSERT(reAfterRv, $rose(reg_re || reg_we) |=> tl_o_pre.d_valid, clk_i, !rst_ni)  // module=aes_reg_top
+`ASSERT(en2addrHit, (reg_we || reg_re) |-> $onehot0(addr_hit), clk_i, !rst_ni)  // module=aes_reg_top
+`ASSERT(AesMux2SelValid, !err_o |-> sel_chk inside { MUX2_SEL_0, MUX2_SEL_1 })  // module=aes_sel_buf_chk
+`ASSERT(AesMux3SelValid, !err_o |-> sel_chk inside { MUX3_SEL_0, MUX3_SEL_1, MUX3_SEL_2 })  // module=aes_sel_buf_chk
+`ASSERT(AesMux4SelValid, !err_o |-> sel_chk inside { MUX4_SEL_0, MUX4_SEL_1, MUX4_SEL_2, MUX4_SEL_3 })  // module=aes_sel_buf_chk
+`ASSERT(AesMux6SelValid, !err_o |-> sel_chk inside { MUX6_SEL_0, MUX6_SEL_1, MUX6_SEL_2, MUX6_SEL_3, MUX6_SEL_4, MUX6_SEL_5 })  // module=aes_sel_buf_chk
