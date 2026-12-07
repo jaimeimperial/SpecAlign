@@ -1,5 +1,7 @@
 # SpecAlign
 
+https://arxiv.org/abs/2605.25181
+
 SpecAlign is a research prototype for **auditing and refining SystemVerilog Assertions (SVAs)** against a design's natural-language specification and its RTL.
 
 Using an LLM, it judges each SVA as ENTAILS, CONTRADICTS or UNKNOWN with respect to the specification, re-checks the UNKNOWN ones against the RTL, refines the assertions that are inconsistent, and records the evidence behind every assertion it accepts.
